@@ -22,6 +22,8 @@ export type RecruiterPage = {
   intro?: string;
   /** Line under the tabs when this tab is open; replaces the default summary. */
   subtitle?: string;
+  /** Heading for the skills note; defaults to "Skills I'd bring". */
+  skillsTitle?: string;
   /** Skills that matter at this company, and where Kareena learned each one. */
   skills: { skill: string; learnedAt: string; howItApplies: string }[];
   /** Optional short intro to a project, shown just before the "fit" note. */

@@ -18,7 +18,7 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
     items: { lead: string; meta?: string; body: string; notes?: HandwrittenNotesData }[];
   }[] = [
     {
-      title: "Skills I'd bring",
+      title: page.skillsTitle ?? "Skills I'd bring",
       items: page.skills.map((s) => ({
         lead: s.skill,
         // "on a side project" keeps its own preposition; otherwise "learned at …"
