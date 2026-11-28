@@ -21,7 +21,7 @@ const rethinkFeatures: FeatureNote[] = [
   {
     brand: "Gmail",
     title: "Rename an attachment, not the original",
-    body: "Give an attachment a cleaner name just for the email. My laptop can keep “final-final”—the person receiving it doesn’t need to see that!!",
+    body: "Imagine if you could rename an attachment in Gmail as you're sending it. This way, I can store a file as Kareena Resume Nov'26 for my reference, but I would send it as Doda_Kareena_Resume.",
   },
   {
     brand: "LinkedIn",
@@ -79,6 +79,23 @@ Next, I asked it to stretch the playlist to 50 songs, and it extended it pretty 
 
 That’s all I’ve tried so far - pretty good as of yet! I’m going to actually play the playlist soon and see how it holds up, and maybe give it more complicated tasks around my listening <3`,
   },
+  {
+    brand: "Supabase",
+    platform: "Database",
+    title: "The backend behind this website's chat feature",
+    body: `I've set up the backend for this project using Supabase to store viewer comments. The set-up was pretty quick, I created a new project and the necessary table I wanted.
+
+However, the free plan pauses your project if it doesn’t get any activity for 7 days. My website doesn’t get that much traction yet, so my account keeps going inactive and I have to go reactivate it and add a new response afterwards.
+Overall a pretty good tool! I haven’t gotten into the more complicated use cases yet, but so far so good.`,
+  },
+  {
+    brand: "ElevenLabs",
+    platform: "Voice assistant",
+    title: "Asked it to set up calendar reminders",
+    body: `Setup was quick, though it did need Google Drive access. I asked it to set up reminders on my calendar and it did exactly that.
+
+I honestly tried this because I heard of WisprFlow (my friend works there!!) and I wanted to compare Wispr and ElevenLabs. The voice assistant for ElevenLabs itself was a little shaky and flimsy, though, and it took a while to prompt it. I know voice recognition is terribly hard, so there’s grace there - looking forward to seeing how it improves!!`,
+  },
 ];
 
 // Tech I've read/learned about but haven't necessarily used yet.
@@ -96,14 +113,12 @@ type TabId = "features" | "tried" | "learned";
 const tabs: {
   id: TabId;
   label: string;
-  kicker: string;
   heading: string;
   blurb: string;
 }[] = [
   {
     id: "features",
     label: "Feature obsession",
-    kicker: "The product notebook",
     heading: "Features I've noticed!",
     blurb:
       "Little product details I love - and a few I’d rethink. Tell me your thoughts in the comments below :D",
@@ -111,7 +126,6 @@ const tabs: {
   {
     id: "tried",
     label: "Tech I've tried",
-    kicker: "Hands-on",
     heading: "Tech I've tried recently",
     blurb:
       "These are just my thoughts on whatever tools I’m trying. I don’t want to fully criticize them since I’d want to understand them more first - so this is a brief-experience section, unless something really stands out!",
@@ -119,7 +133,6 @@ const tabs: {
   {
     id: "learned",
     label: "Tech I've learned about",
-    kicker: "Rabbit holes",
     heading: "Tech I've learned about recently",
     blurb: "Things I’ve been reading up on and can’t stop thinking about.",
   },
@@ -131,7 +144,7 @@ function NoteList({ label, notes }: { label: string; notes: FeatureNote[] }) {
   return (
     <section className="space-y-2">
       <span className="inline-block rounded-[var(--radius-pill)] bg-[var(--color-note-pink)]/60 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-rose-ink)]">
-        {label} · {String(notes.length).padStart(2, "0")} notes
+        {label}
       </span>
 
       <ol className="divide-y divide-[var(--color-border-soft)]">
@@ -227,10 +240,7 @@ export function GeekOutSection() {
           transition={{ duration: 0.3, ease }}
         >
           <header className="mb-10">
-            <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-rose-ink)]">
-              {tab.kicker}
-            </p>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight text-[var(--color-ink)] sm:text-5xl">
+            <h2 className="font-display text-4xl font-bold leading-tight tracking-tight text-[var(--color-ink)] sm:text-5xl">
               {tab.heading}
             </h2>
             <p className="mt-3 leading-relaxed text-[var(--color-muted)]/85">
@@ -241,10 +251,6 @@ export function GeekOutSection() {
           <TabContent tab={active} />
         </motion.div>
       </AnimatePresence>
-
-      <p className="mt-4 border-t border-[var(--color-border-soft)] pt-6 text-[var(--color-muted)]/85">
-        Small details. Surprisingly big feelings.
-      </p>
 
       <div className="mt-10">
         <FeatureComments />

@@ -347,7 +347,7 @@ export const projects: ProjectEntry[] = [
     bullets: [
       "Models Apple vs Samsung US market share as a Lotka–Volterra competition system with Huawei as a third competitor.",
       "Fits ODE parameters via SciPy, analyzes residuals, and detects dominance/equilibrium regimes.",
-      "Interactive Streamlit dashboard with scenario selection, smoothing, and Plotly charts — co-developed with Minty9000.",
+      "Interactive Streamlit dashboard with scenario selection, smoothing, and Plotly charts. Made in a team of 3!",
     ],
   },
   {
@@ -359,7 +359,7 @@ export const projects: ProjectEntry[] = [
     bullets: [
       "Network analysis of student self-assessment skill data — wrangling, normalization, and similarity graphs.",
       "NetworkX graphs at multiple distance thresholds; degree distributions and connected component analysis.",
-      "Exports interactive 2D/3D visualizations; Rutgers CS439 project co-developed with Minty9000.",
+      "Exports interactive 2D/3D visualizations. Made in a team of 3!",
     ],
   },
   {
@@ -371,19 +371,19 @@ export const projects: ProjectEntry[] = [
     bullets: [
       "Identifies outlier students from self-assessed skills and quiz scores using DBSCAN clustering.",
       "KNN distance + elbow method for epsilon tuning; PCA visualization of clusters and noise points.",
-      "Rutgers CS439 project co-developed with Minty9000.",
+      "Made in a team of 3!",
     ],
   },
   {
     id: "sql-regression-cs439",
-    title: "SQL & Health Regression (CS439)",
+    title: "SQL & Health Regression",
     period: "Sep 2025",
     tags: ["Python", "SQL", "MySQL", "Linear Regression", "Pandas"],
     href: "https://github.com/Minty9000/intro-to-data-sql-project",
     bullets: [
       "HDMA mortgage data pipeline — zip extraction, MySQL loading, state-level stats, and high-risk applicant detection.",
       "Memory-efficient multiple linear regression on CDC BRFSS data predicting health from education, income, and BMI.",
-      "Rutgers CS439 group project co-developed with Minty9000.",
+      "Made in a team of 3!",
     ],
   },
 ];
