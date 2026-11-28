@@ -123,10 +123,10 @@ export const experiences: ExperienceEntry[] = [
       },
     ],
     bullets: [
-      "Designed and created a caching layer for Amazon Rufus' WebSearch tool to reduce latency and redundant data retrieval.",
-      "Caching infrastructure was tested with production traffic and is expected to be used by 70 million users on Amazon.com.",
-      "Worked with DynamoDB to store cache, CloudWatch to monitor metrics and logs, and Weblab-gated rollout/testing.",
-      "Built with configurable cache-key fields and adjustable TTLs (in Java), improving tool-response latency by 92.7%.",
+      "Traced slow Rufus responses for shoppers to redundant WebSearch calls, and designed a caching layer to fix it.",
+      "Defined success metrics with 2 PMs and validated the cache with Weblab A/B tests on production traffic.",
+      "Cut tool-response latency by 92.7% with configurable cache keys and TTLs (Java, DynamoDB, CloudWatch).",
+      "Rolled out to a service expected to reach 70 million Amazon.com users.",
     ],
   },
   {
@@ -138,10 +138,9 @@ export const experiences: ExperienceEntry[] = [
     kind: "work",
     bullets: [
       "Promoted to Lead LA: manage a team of 30 learning assistants as they lead recitation classes.",
-      "Conduct kickoff and staff meetings to coordinate the course across sections.",
-      "Assist the Department Head in running the course smoothly and efficiently.",
-      "As Learning Assistant (Aug 2024 – May 2025): led 3 cohorts of 80+ students, reinforcing HashMaps, Trees, Queues, and core data structures.",
-      "Graded quizzes and assignments; provided guidance and resolved student questions on lecture material.",
+      "Run kickoff and staff meetings to keep the course consistent across sections.",
+      "Surface recurring student pain points to the Department Head to improve course materials.",
+      "As Learning Assistant (Aug 2024 – May 2025): led 3 cohorts of 80+ students through HashMaps, Trees, Queues and other core data structures.",
     ],
   },
   {
@@ -166,18 +165,17 @@ export const experiences: ExperienceEntry[] = [
       },
     ],
     bullets: [
-      "Worked on an MCP server to automate merchant onboarding and loyalty integrations.",
-      "Built a full-stack system with AWS, Bedrock, and a custom MCP client — cutting review time from 6 to 2 weeks.",
-      "Engineered prompts to fine-tune LLM behavior for code quality and contextual accuracy in production.",
-      "Automated 13 previously manual integration steps end-to-end, built with TypeScript and JavaScript.",
-      "Integrated additional tools & packages into the MCP architecture, adapting them for team-specific merchant workflows.",
+      "Mapped 13 manual steps slowing merchant onboarding and loyalty integrations, using SQL on real onboarding cases.",
+      "Prioritized which steps to automate first, cutting review time from 6 weeks to 2.",
+      "Wrote design docs and led 2 design reviews for an LLM workflow on AWS Bedrock with a custom MCP client.",
+      "Adapted existing tools to the team's merchant workflows so the 14-person team could adopt it easily.",
     ],
   },
   {
     id: "microsoft",
     organization: "Microsoft",
     location: "New York, NY",
-    role: "Summer Mentee — NYC Mentorship Program",
+    role: "Summer AI Mentee",
     period: "July 2024 – Aug 2024",
     kind: "work",
     gallery: [
@@ -208,10 +206,9 @@ export const experiences: ExperienceEntry[] = [
       },
     ],
     bullets: [
-      "Connected with 50+ mentors alongside 15 mentees; gained insights into navigating professional careers and the corporate landscape.",
-      "Explored roles across software development, PM, CSAM, sales & marketing, sustainability, FastTrack, and Employee Resource Groups (ERGs).",
-      "Built FinFolio with teammates — an AI-powered personal finance advisor using Azure and ChatGPT 4.0 Mini.",
-      "Presented end-of-summer recap to mentors and leadership on accomplishments and the hackathon project.",
+      "Connected with 50+ mentors alongside 15 mentees, exploring roles across engineering, PM, sales, marketing and more.",
+      "Led a team of 4 from concept to prototype on FinFolio, an AI finance advisor for people without access to financial advice (Azure, GPT-4o Mini).",
+      "Presented our product decisions to mentors and leadership and refined the direction based on their feedback.",
     ],
   },
   {
@@ -237,11 +234,10 @@ export const experiences: ExperienceEntry[] = [
       },
     ],
     bullets: [
-      "Worked with startup NextBreath to build the front-end of an iOS app for COPD patients using React Native and JavaScript.",
-      "Researched 30 features for audiences ages 65+; prioritized 10 based on business requirements, code complexity, and UX needs.",
-      "Conducted market research on competitor strengths/weaknesses and identified Tri-state area clinics to support the business model.",
-      "Fine-tuned the founders' pitch deck using guidance from Y Combinator and Pitch.com.",
-      "Analyzed the COPD 360 Social forum to identify common pain points and tags from patients' perspectives.",
+      "Partnered with NextBreath's founders to define an iOS app for COPD patients aged 65+, from discovery to MVP.",
+      "Analyzed patient forums and competitors, then prioritized 10 of 30 features by user need, business value and feasibility.",
+      "Built the front end in React Native and JavaScript, designing for older users' needs.",
+      "Identified Tri-state clinics to support the business model and refined the founders' pitch deck.",
     ],
   },
   {
@@ -254,10 +250,10 @@ export const experiences: ExperienceEntry[] = [
     image: images.womenInProduct,
     imageAlt: "Women in Product at Rutgers — group photo",
     bullets: [
-      "Managed club finances and oversaw events as Treasurer and Events Committee Chair.",
-      "Organized Product Making competitions, PM workshops, and hosted the club's first Etiquette Dinner.",
-      "Educated fellow students on product management and product design; helped them build professional skills and portfolios.",
-      "Led workshops to share a passion for PM and grow product interest across campus.",
+      "Managed a $4,000 budget and ran 16 product workshops, competitions and networking events.",
+      "Tracked attendance and member feedback in a Power BI & Tableau dashboard, raising average attendance by 60%.",
+      "Launched the club's first Etiquette Dinner with women industry leaders.",
+      "Taught students product management and design, and helped them build their portfolios.",
     ],
   },
   {
