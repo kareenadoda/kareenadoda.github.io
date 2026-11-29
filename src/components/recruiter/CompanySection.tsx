@@ -49,9 +49,14 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
     <div className="space-y-5">
       <SectionHeading>Kareena at {page.company}</SectionHeading>
 
-      <p className="font-hand text-base leading-relaxed text-[var(--color-muted)]">
-        {page.intro ?? `A little page just for the ${page.company} team. Thanks for stopping by!`}
-      </p>
+      <div className="space-y-3 font-hand text-base leading-relaxed text-[var(--color-muted)]">
+        {/* A blank line in the intro starts a new paragraph */}
+        {(page.intro ?? `A little page just for the ${page.company} team. Thanks for stopping by!`)
+          .split(/\n\s*\n/)
+          .map((para) => (
+            <p key={para}>{para}</p>
+          ))}
+      </div>
 
       <div className="space-y-4">
         {notes.map((note, i) => (

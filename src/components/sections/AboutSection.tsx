@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { education } from "@/lib/profile";
+import { education, productSkills, skills } from "@/lib/profile";
 import { LabelTag } from "@/components/scrapbook/LabelTag";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { SkillsChips } from "@/components/sections/SkillsChips";
@@ -66,8 +66,10 @@ export function AboutSection() {
         animate="show"
         className="space-y-3"
       >
-        <LabelTag color="pink">Skills</LabelTag>
-        <SkillsChips />
+        <LabelTag color="pink">Technical Skills</LabelTag>
+        <SkillsChips items={skills} />
+        <LabelTag color="yellow">Product Skills</LabelTag>
+        <SkillsChips items={productSkills} />
       </motion.div>
 
       <motion.div

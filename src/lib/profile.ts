@@ -77,6 +77,23 @@ export const skills = [
   "LangChain",
   "Redis",
   "Pandas",
+  "Plaid",
+  "Fraud Detection",
+  "CloudWatch",
+  "Codex",
+] as const;
+
+export const productSkills = [
+  "User Research",
+  "Product Requirements",
+  "Feature Prioritization",
+  "Market & Competitor Analysis",
+  "A/B Testing",
+  "Experimentation",
+  "Roadmapping",
+  "KPI Tracking",
+  "User Stories",
+  "Data Analysis",
 ] as const;
 
 export type ExperienceEntry = {

@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { skills } from "@/lib/profile";
 import { useMagnetic } from "@/lib/useMagnetic";
 
 const flowSpring = { type: "spring" as const, stiffness: 140, damping: 18, mass: 0.65 };
 
-export function SkillsChips() {
+export function SkillsChips({ items }: { items: readonly string[] }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   return (
@@ -16,7 +15,7 @@ export function SkillsChips() {
       onMouseLeave={() => setHoveredIndex(null)}
     >
       <div className="flex flex-wrap gap-2">
-        {skills.map((name, index) => (
+        {items.map((name, index) => (
           <SkillChip
             key={name}
             name={name}
