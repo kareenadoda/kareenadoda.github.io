@@ -34,6 +34,8 @@ export type RecruiterPage = {
   learnedTitle?: string;
   /** What Kareena has learned about the company so far, optionally with handwritten notes. */
   learned: { title: string; body: string; notes?: HandwrittenNotes }[];
+  /** Extra bullet notes shown after the "learned" note, e.g. fun facts. */
+  extraNotes?: { title: string; items: { title: string; body: string }[] }[];
 };
 
 /** Expandable handwritten note pages shown under a "learned" bullet. */

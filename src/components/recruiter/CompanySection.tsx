@@ -39,6 +39,10 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
       title: page.learnedTitle ?? `What I've learned about ${page.company}`,
       items: page.learned.map((l) => ({ lead: l.title, body: l.body, notes: l.notes })),
     },
+    ...(page.extraNotes ?? []).map((n) => ({
+      title: n.title,
+      items: n.items.map((i) => ({ lead: i.title, body: i.body })),
+    })),
   ].filter((note) => note.paragraph || note.items.length > 0); // skip empty sections
 
   return (
