@@ -68,6 +68,16 @@ const loveFeatures: FeatureNote[] = [
 // Tech I've actually used — brand = product/tool, platform = category (e.g. "AI tool").
 const triedTech: FeatureNote[] = [
   {
+    brand: "Hugging Face",
+    platform: "smolagents",
+    title: "Built a little quotes agent with smolagents",
+    body: `I wanted to try out the Hugging Face libraries, so I decided to make an agent using their environment. I had to set up Llama (to stay on the free version) and a Gradio UI, and made a simple agent that generates quotes related to a word.
+
+The goal was really just to connect all the components and see how things would work together. Along the way I learned about the final_answer tool, which I didn't think would be a separate thing, and about Langfuse and telemetry for observability.
+
+It was a quick setup and fun to play around with - I could see the whole back-and-forth between the tool calls, the LLM and the agent!`,
+  },
+  {
     brand: "Spotify Labs",
     platform: "Kit",
     title: "Asked Kit for a getting-ready playlist",
