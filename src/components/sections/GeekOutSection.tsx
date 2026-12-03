@@ -32,6 +32,16 @@ const rethinkFeatures: FeatureNote[] = [
 
 const loveFeatures: FeatureNote[] = [
   {
+    brand: "Gmail",
+    title: "AI Inbox summaries",
+    body: "At first I thought the extra tabs would annoy me, but when I searched up my recruiting status with a company (lol), the summary was pretty neat - it pulled together my last 5 emails with the team. I know it's still in Beta, but I'm excited to see where this goes!",
+  },
+  {
+    brand: "ChatGPT & Claude",
+    title: "Scheduled tasks",
+    body: "Checking websites for job apps or shopping links is so much easier now. The prompt is editable, so you can add any specifics you want - I asked it to include or exclude certain companies from my watch list based on other news and alerts. Results get paused if you don't view them for about a week, and I love that it lives in its own tab on the main dashboard.",
+  },
+  {
     brand: "LinkedIn",
     title: "New “Present” tag in Experiences",
     body: "LinkedIn has just added a Present tag to highlight current experiences and I can't lie, I love this highlighting!",
