@@ -35,13 +35,18 @@ function eyebrowSize(text: string) {
 }
 
 /**
- * Rude words that swap the visitor's text for a comeback. "ass" only counts as
- * a whole word (so "class" or "assist" are fine); the rest match word starts,
+ * Rude words that swap the visitor's text for a comeback. "ass", "lame" and
+ * "silly" only count as whole words (so "class", "lament" or "sillier" are fine,
+ * and they're answered once the next space or punctuation mark is typed); the rest match word starts,
  * which also catches "stupidest", "shitty" and so on. The visitor's text
  * stays; the comeback is typed out after it in grey.
  */
-const RUDE = /\b(dumb|bitch|stupid|shit)|\bass(es|hole|holes)?(?=[^a-z])/gi;
+const RUDE = /\b(dumb|bitch|stupid|shit)|\b(ass(es|hole|holes)?|lame|silly)(?=[^a-z])/gi;
 const COMEBACK = "Don't badmouth me :D";
+
+/** Compliments (these exact words) get a thank-you instead, in the same grey. */
+const COMPLIMENT = /\b(so cute|beautiful)/gi;
+const THANKS = "(Thanks I know! :D )";
 
 /** Words start soft and hidden; the intro reveals them (see HeroIntro). */
 const hiddenWord: React.CSSProperties = {
@@ -76,6 +81,7 @@ export function HeroIntro({
   const autoTyping = useRef(false);
 
   const rudeSeen = useRef(0);
+  const complimentSeen = useRef(0);
 
   // The browser's own beforeinput (React's onBeforeInput doesn't fire for
   // every kind of typing), to cap the length and keep new letters typed after
@@ -155,7 +161,7 @@ export function HeroIntro({
       ) ?? null;
       if (note && node instanceof Text) before = node.data.slice(0, sel.anchorOffset);
     }
-    if (!note || before.trimStart().length !== 1) return false; // not the "D"
+    if (!note || note.dataset.comeback !== "rude" || before.trimStart().length !== 1) return false; // not the "D"
     // Drop the comeback, then the last word before it.
     const prevText = note.previousSibling;
     note.remove();
@@ -188,16 +194,16 @@ export function HeroIntro({
    * after it. It goes in its own span (still erasable like any other text),
    * and nothing is blurred or re-set, so the caret and scroll stay put.
    */
-  const comeback = () => {
+  const comeback = (kind: "rude" | "thanks") => {
     const el = typeRef.current;
     if (!el || autoTyping.current) return;
     autoTyping.current = true;
     const note = document.createElement("span");
-    note.dataset.comeback = "true";
+    note.dataset.comeback = kind;
     note.style.color = "var(--color-muted)";
     el.appendChild(note);
     const prefix = /\s$/.test(typedText(el)) ? "" : " ";
-    const text = prefix + COMEBACK;
+    const text = prefix + (kind === "rude" ? COMEBACK : THANKS);
     let i = 0;
     const tick = () => {
       note.textContent = text.slice(0, ++i);
@@ -460,10 +466,14 @@ export function HeroIntro({
                   if (e.key === "Enter") e.preventDefault();
                 }}
                 onInput={(e) => {
-                  // Only react to a new rude word, not to ones already answered.
-                  const count = typedText(e.currentTarget).match(RUDE)?.length ?? 0;
-                  if (count > rudeSeen.current) comeback();
-                  rudeSeen.current = count;
+                  // Only react to a new rude word or compliment, not to ones already answered.
+                  const text = typedText(e.currentTarget);
+                  const rude = text.match(RUDE)?.length ?? 0;
+                  const nice = text.match(COMPLIMENT)?.length ?? 0;
+                  if (rude > rudeSeen.current) comeback("rude");
+                  else if (nice > complimentSeen.current) comeback("thanks");
+                  rudeSeen.current = rude;
+                  complimentSeen.current = nice;
                 }}
               />
             </p>
