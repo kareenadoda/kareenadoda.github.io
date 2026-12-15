@@ -320,3 +320,8 @@ html[data-game] .floating-fab {
   pointer-events: none;
 }
 
+/* Sideways swipes mid-turn are for the cube, not the browser's back gesture. */
+html[data-game],
+html[data-game] body {
+  overscroll-behavior-x: none;
+}

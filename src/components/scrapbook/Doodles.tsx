@@ -80,6 +80,12 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
       frame = requestAnimationFrame(tick);
       const el = ref.current;
       if (!el) return;
+      // While the page is lifted and turning, its edges aren't where they seem
+      // and the sunflower would fling itself about: hold still until it's back.
+      if (document.documentElement.dataset.game !== undefined) {
+        vx = vy = side = 0;
+        return;
+      }
       const r = el.getBoundingClientRect();
       if (!r.width) return;
       // Its area: the home screen layer, or whatever part of it is on screen.
