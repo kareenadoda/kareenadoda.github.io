@@ -272,9 +272,12 @@ export function GeekOutSection() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-10">
-        <FeatureComments />
-      </div>
+      {/* Comments are about the features, so they only show on that tab. */}
+      {active === "features" && (
+        <div className="mt-10">
+          <FeatureComments />
+        </div>
+      )}
     </div>
   );
 }

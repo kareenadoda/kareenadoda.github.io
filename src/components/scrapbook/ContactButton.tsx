@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { contactLinks } from "@/lib/profile";
 import { WashiTape } from "./WashiTape";
@@ -25,10 +25,16 @@ const spring = { type: "spring" as const, stiffness: 220, damping: 26 };
 
 export function ContactButton() {
   const [open, setOpen] = useState(false);
+
+  // Let the game button above us glide up out of the way of the cards.
+  useEffect(() => {
+    if (open) document.documentElement.dataset.contact = "open";
+    else delete document.documentElement.dataset.contact;
+  }, [open]);
   const magnetic = useMagnetic<HTMLButtonElement>({ strength: 0.18, max: 10 });
 
   return (
-    <div className="fixed bottom-6 right-5 z-50 sm:bottom-8 sm:right-8">
+    <div className="floating-fab fixed bottom-6 right-5 z-50 sm:bottom-8 sm:right-8">
       <AnimatePresence>
         {open && (
           <motion.button

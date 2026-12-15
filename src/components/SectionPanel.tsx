@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { sections, type SectionId } from "@/lib/sections";
 import type { TabId } from "@/components/Navigation";
@@ -10,6 +10,7 @@ import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { PersonalLifeSection } from "@/components/sections/PersonalLifeSection";
 import { GeekOutSection } from "@/components/sections/GeekOutSection";
 import { StickyNote } from "@/components/scrapbook/StickyNote";
+import { SECTION_TEXT } from "@/lib/text-sizes";
 
 const sectionComponents: Record<SectionId, React.ComponentType> = {
   about: AboutSection,
@@ -22,7 +23,7 @@ const sectionComponents: Record<SectionId, React.ComponentType> = {
 const sectionNoteColor: Record<SectionId, "white" | "yellow" | "pink"> = {
   about: "yellow",
   experience: "pink",
-  projects: "white",
+  projects: "yellow",
   "personal-life": "white",
   "geek-out": "yellow",
 };
@@ -39,7 +40,19 @@ const tabOrder: TabId[] = [...sections.map((s) => s.id), "company"];
  */
 const RING_RADIUS = 1100; // px from the page to the centre of the ring
 const TURN = 62; // degrees a page travels to leave the screen
-const ringTurn = { duration: 0.95, ease: [0.65, 0, 0.25, 1] as const };
+/**
+ * Jumping several tabs turns the ring through every page in between: it
+ * speeds up out of the first, whips past the middle ones and eases into the
+ * one picked. A single step is one smooth turn.
+ */
+type Speed = "single" | "first" | "mid" | "last";
+const ringTurns: Record<Speed, { duration: number; ease: [number, number, number, number] }> = {
+  single: { duration: 0.95, ease: [0.65, 0, 0.25, 1] },
+  first: { duration: 0.42, ease: [0.55, 0, 0.9, 0.6] },
+  mid: { duration: 0.2, ease: [0.3, 0.3, 0.7, 0.7] },
+  last: { duration: 0.8, ease: [0.15, 0.6, 0.3, 1] },
+};
+type Turn = { dir: number; speed: Speed };
 
 /** Rotate around the ring's centre (in front of the page), not the page's own. */
 function ringTransform({ rotateY }: { rotateY?: string | number }) {
@@ -48,16 +61,22 @@ function ringTransform({ rotateY }: { rotateY?: string | number }) {
 }
 
 const turn: Variants = {
-  enter: (dir: number) => ({ rotateY: dir * -TURN, opacity: 0.4 }),
-  center: {
+  enter: ({ dir }: Turn) => ({ rotateY: dir * -TURN, opacity: 0.4 }),
+  center: ({ speed }: Turn) => ({
     rotateY: 0,
     opacity: 1,
-    transition: { rotateY: ringTurn, opacity: { duration: 0.5, ease: "easeOut" } },
-  },
-  exit: (dir: number) => ({
+    transition: {
+      rotateY: ringTurns[speed],
+      opacity: { duration: Math.min(0.5, ringTurns[speed].duration), ease: "easeOut" },
+    },
+  }),
+  exit: ({ dir, speed }: Turn) => ({
     rotateY: dir * TURN,
     opacity: 0,
-    transition: { rotateY: ringTurn, opacity: { duration: 0.95, ease: [0.7, 0, 1, 1] } },
+    transition: {
+      rotateY: ringTurns[speed],
+      opacity: { duration: ringTurns[speed].duration, ease: [0.7, 0, 1, 1] },
+    },
   }),
 };
 
@@ -75,34 +94,54 @@ type SectionPanelProps = {
 };
 
 export function SectionPanel({ active, companySection }: SectionPanelProps) {
-  const isPinterest = active === "personal-life";
-  const Component = active === "company" ? null : sectionComponents[active];
   const reduceMotion = useReducedMotion();
 
-  // Remember the previous tab so we know which way to turn.
-  const [shown, setShown] = useState({ tab: active, dir: 1 });
-  if (shown.tab !== active) {
-    setShown({
-      tab: active,
-      dir: tabOrder.indexOf(active) >= tabOrder.indexOf(shown.tab) ? 1 : -1,
+  // The page on the ring right now. It walks tab by tab towards `active`.
+  const [shown, setShown] = useState<{ tab: TabId } & Turn>({ tab: active, dir: 1, speed: "single" });
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  useEffect(() => {
+    const from = tabOrder.indexOf(shownRef.current.tab);
+    const to = tabOrder.indexOf(active);
+    if (from === to) return;
+    if (reduceMotion) {
+      setShown({ tab: active, dir: 1, speed: "single" });
+      return;
+    }
+    const dir = to > from ? 1 : -1;
+    const path: TabId[] = [];
+    for (let i = from + dir; dir > 0 ? i <= to : i >= to; i += dir) path.push(tabOrder[i]);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let at = 0;
+    path.forEach((tab, i) => {
+      const speed: Speed =
+        path.length === 1 ? "single" : i === 0 ? "first" : i === path.length - 1 ? "last" : "mid";
+      timers.push(setTimeout(() => setShown({ tab, dir, speed }), at * 1000));
+      at += ringTurns[speed].duration;
     });
-  }
-  const dir = shown.tab === active ? shown.dir : 1;
+    // Picking again mid-turn carries on from whatever page is showing.
+    return () => timers.forEach(clearTimeout);
+  }, [active, reduceMotion]);
+
+  const tab = shown.tab;
+  const isPinterest = tab === "personal-life";
+  const Component = tab === "company" ? null : sectionComponents[tab];
+  const custom: Turn = { dir: shown.dir, speed: shown.speed };
 
   return (
     // Perspective gives the ring its depth. The eye sits near the top of the
     // page so tall sections still turn naturally; the body clips overflow-x.
     <div style={{ perspective: 1600, perspectiveOrigin: "50% 360px" }}>
-    <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+    <AnimatePresence mode="popLayout" initial={false} custom={custom}>
       <motion.div
-        key={active}
-        custom={dir}
+        key={tab}
+        custom={custom}
         variants={reduceMotion ? fade : turn}
         initial="enter"
         animate="center"
         exit="exit"
         transformTemplate={reduceMotion ? undefined : ringTransform}
-        style={{ transformOrigin: "50% 50%", backfaceVisibility: "hidden" }}
+        style={{ transformOrigin: "50% 50%", backfaceVisibility: "hidden", ...SECTION_TEXT }}
         className="relative"
       >
         {!Component ? (
@@ -118,11 +157,11 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
           </div>
         ) : (
           <StickyNote
-            color={sectionNoteColor[active as SectionId]}
+            color={sectionNoteColor[tab as SectionId]}
             variant="plain"
-            tape={active === "geek-out"}
+            tape={tab === "geek-out"}
             tapeVariant="yellow"
-            hoverWiggle={active !== "geek-out"}
+            hoverWiggle={tab !== "geek-out"}
             className="relative z-10"
           >
             <Component />

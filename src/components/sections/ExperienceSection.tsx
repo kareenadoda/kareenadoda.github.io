@@ -8,6 +8,8 @@ import { SectionHeading } from "@/components/sections/SectionHeading";
 import { StickyNote } from "@/components/scrapbook/StickyNote";
 import { SpotlightGallery } from "@/components/scrapbook/SpotlightGallery";
 import { WashiTape } from "@/components/scrapbook/WashiTape";
+import { FlipStory } from "@/components/scrapbook/FlipStory";
+import { stories } from "@/lib/stories";
 
 function ExperienceCard({
   entry,
@@ -24,10 +26,17 @@ function ExperienceCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06, duration: 0.35 }}
     >
+      <FlipStory
+        story={stories[entry.id]}
+        title={entry.organization}
+        subtitle={entry.role}
+        period={entry.period}
+        color={noteColor}
+      >
       <StickyNote
         color={noteColor}
         variant={entry.kind === "club" ? "dashed" : "plain"}
-        className="!p-4"
+        className="!p-4 !pb-8"
       >
         {entry.gallery && entry.gallery.length >= 2 && (
           <SpotlightGallery photos={entry.gallery} />
@@ -58,30 +67,31 @@ function ExperienceCard({
         )}
 
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 className="font-display text-base font-bold leading-tight sm:text-lg">
+          <h3 className="font-display text-[1.25rem] font-bold leading-tight sm:text-[1.375rem]">
             {entry.organization}
           </h3>
           {entry.location && (
-            <p className="font-hand text-xs text-[var(--color-muted)]">
+            <p className="font-hand text-[0.875rem] text-[var(--color-muted)]">
               {entry.location}
             </p>
           )}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3">
-          <p className="font-display text-[0.95rem] font-semibold">{entry.role}</p>
-          <p className="font-hand text-[0.8rem] text-[var(--color-muted)]">{entry.period}</p>
+          <p className="font-display text-[1.125rem] font-semibold">{entry.role}</p>
+          <p className="font-hand text-[0.9rem] text-[var(--color-muted)]">{entry.period}</p>
         </div>
         <ul className="mt-3 space-y-1.5">
           {entry.bullets.map((bullet) => (
             <li
               key={bullet.slice(0, 40)}
-              className="font-hand text-sm leading-snug text-[var(--color-muted)] before:mr-1.5 before:content-['•']"
+              className="font-hand text-[1.0625rem] leading-snug text-[var(--color-muted)] before:mr-1.5 before:content-['•']"
             >
               {bullet}
             </li>
           ))}
         </ul>
       </StickyNote>
+      </FlipStory>
     </motion.div>
   );
 }

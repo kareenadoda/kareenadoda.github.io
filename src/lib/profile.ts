@@ -8,7 +8,7 @@ export const profile = {
   linkedinHeadline:
     "CS @ Rutgers · Prev. SDE Intern Amazon · IDEA · Women in Product",
   introSubline:
-    "A little corner on the internet- part scrapbook, part portfolio <3",
+    "A tenacious, curious and AI fluent developer looking for opportunities!",
 };
 
 export const images = {
@@ -59,28 +59,40 @@ export const skills = [
   "DynamoDB",
   "Git",
   "Docker",
-  "MCP",
   "REST APIs",
-  "RAG",
-  "Cache-Augmented Generation (CAG)",
-  "Prompt Engineering",
-  "LLM Integration",
   "SQLite",
   "Power BI",
   "Tableau",
-  "Claude Code",
   "Azure",
   "CI/CD",
   "WebSockets",
   "PyTorch",
   "TensorFlow",
-  "LangChain",
   "Redis",
   "Pandas",
   "Plaid",
   "Fraud Detection",
   "CloudWatch",
+] as const;
+
+/** AI & agentic systems: from the résumé, plus the AI items that used to sit
+ * in Technical Skills. */
+export const aiSkills = [
+  "MCP",
+  "RAG",
+  "LLM Tool Calling",
+  "Agent Orchestration",
+  "Stateful Workflows",
+  "LLM Evaluation",
+  "Prompt Engineering",
+  "Cache-Augmented Generation (CAG)",
+  "LLM Integration",
+  "LangChain",
+  "LangGraph",
+  "Claude Code",
   "Codex",
+  "GitHub Copilot",
+  "Gemini Enterprise",
 ] as const;
 
 export const productSkills = [
@@ -121,16 +133,16 @@ export const experiences: ExperienceEntry[] = [
     imageAlt: "View from Amazon Santa Clara office",
     gallery: [
       {
-        src: images.amazonSantaClara,
-        alt: "View from office",
-        rotation: -2,
-        tapeVariant: "pink-dots",
-      },
-      {
         src: images.amazonSantaClaraCourtyard,
         alt: "SJC38",
-        rotation: 4,
+        rotation: -2,
         tapeVariant: "pink-stripe",
+      },
+      {
+        src: images.amazonSantaClara,
+        alt: "View from office",
+        rotation: 4,
+        tapeVariant: "pink-dots",
       },
       {
         src: images.amazonSantaClaraMirror,

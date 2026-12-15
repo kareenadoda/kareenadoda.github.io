@@ -16,7 +16,8 @@ const tabMatte: Record<SectionId, string> = {
 export type TabId = SectionId | "company";
 
 type NavigationProps = {
-  active: TabId;
+  /** null on the home screen, before any section is picked. */
+  active: TabId | null;
   onChange: (id: TabId) => void;
   /** Label for the extra company tab, e.g. "Kareena at Example Co". */
   companyLabel?: string;

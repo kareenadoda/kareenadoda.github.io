@@ -255,3 +255,68 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* Sparkle cursor (public/cursors), a little bigger over things you can click.
+   Kept as real files: inline data-URI cursors get dropped by the CSS build. */
+html {
+  cursor: url("/cursors/sparkle.svg") 16 16, auto;
+}
+
+a,
+button,
+[role="button"],
+summary,
+label,
+select,
+.cursor-pointer {
+  cursor: url("/cursors/sparkle-click.svg") 20 20, pointer;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  cursor: text;
+}
+
+/* Hero subline: a blinking caret after the line that visitors can type into. */
+.type-along {
+  display: inline;
+  outline: none;
+  caret-color: #e0789f;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.type-along::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: #e0789f;
+  border-radius: 1px;
+  animation: type-along-blink 1.05s steps(1) infinite;
+}
+
+/* While typing, the real caret takes over from the drawn one. */
+.type-along:focus::after {
+  display: none;
+}
+
+@keyframes type-along-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* While the game is open, tuck the floating buttons away. */
+.floating-fab {
+  transition: opacity 0.3s ease;
+}
+
+html[data-game] .floating-fab {
+  opacity: 0;
+  pointer-events: none;
+}
+

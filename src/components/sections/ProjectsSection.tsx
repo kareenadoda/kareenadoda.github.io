@@ -5,6 +5,8 @@ import { projects, profile } from "@/lib/profile";
 import { StickyNote } from "@/components/scrapbook/StickyNote";
 import { LabelTag } from "@/components/scrapbook/LabelTag";
 import { SectionHeading } from "@/components/sections/SectionHeading";
+import { FlipStory } from "@/components/scrapbook/FlipStory";
+import { stories } from "@/lib/stories";
 
 export function ProjectsSection() {
   return (
@@ -19,7 +21,7 @@ export function ProjectsSection() {
         !
       </p>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {projects.map((project, i) => (
           <motion.div
             key={project.id}
@@ -28,12 +30,19 @@ export function ProjectsSection() {
             transition={{ delay: i * 0.1, duration: 0.4 }}
             style={{ rotate: i % 2 === 0 ? "-0.5deg" : "0.5deg" }}
           >
+            <FlipStory
+              story={stories[project.id]}
+              title={project.title}
+              subtitle={project.award}
+              period={project.period}
+              color={i % 2 === 0 ? "pink" : "white"}
+            >
             <StickyNote
-              color={i % 2 === 0 ? "white" : "yellow"}
-              className="!p-4"
+              color={i % 2 === 0 ? "pink" : "white"}
+              className="!p-5 !pb-9 sm:!p-6 sm:!pb-9"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="font-display text-lg font-bold">{project.title}</h3>
+                <h3 className="font-display text-xl font-bold">{project.title}</h3>
                 <span className="font-hand text-xs text-[var(--color-muted)]">
                   {project.period}
                 </span>
@@ -69,6 +78,7 @@ export function ProjectsSection() {
                 </a>
               )}
             </StickyNote>
+            </FlipStory>
           </motion.div>
         ))}
       </div>
