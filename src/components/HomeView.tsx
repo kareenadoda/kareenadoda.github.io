@@ -18,12 +18,9 @@ type HomeViewProps = {
 
 export function HomeView({ company }: HomeViewProps) {
   const [active, setActive] = useState<TabId>("about");
+  // The company tab has no subtitle line; the other tabs keep theirs.
   const subtitle =
-    active === "company" && company
-      ? company.subtitle ?? (company.learned.length > 0
-        ? `Skills, fit & what I've learned about ${company.company}`
-        : `Skills I'd bring to ${company.company}`)
-      : sections.find((s) => s.id === active)!.subtitle;
+    active === "company" ? undefined : sections.find((s) => s.id === active)!.subtitle;
 
   return (
     <>
@@ -51,14 +48,16 @@ export function HomeView({ company }: HomeViewProps) {
             />
           </motion.div>
 
-          <motion.p
-            key={subtitle}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mb-5 text-center font-hand text-base text-[var(--color-muted)]"
-          >
-            🌻 {subtitle} 💫
-          </motion.p>
+          {subtitle && (
+            <motion.p
+              key={subtitle}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mb-5 text-center font-hand text-base text-[var(--color-muted)]"
+            >
+              🌻 {subtitle} 💫
+            </motion.p>
+          )}
         </div>
 
         <SectionPanel

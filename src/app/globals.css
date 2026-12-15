@@ -248,3 +248,10 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Pages sweep off-screen during the tab carousel turn; don't let that add a
+   horizontal scrollbar. clip (unlike hidden) keeps sticky and Lenis working. */
+html,
+body {
+  overflow-x: clip;
+}

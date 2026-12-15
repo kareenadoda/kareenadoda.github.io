@@ -20,8 +20,6 @@ export type RecruiterPage = {
   company: string;
   /** Line under the "Kareena at <company>" heading; defaults to a short thank-you. */
   intro?: string;
-  /** Line under the tabs when this tab is open; replaces the default summary. */
-  subtitle?: string;
   /** Heading for the skills note; defaults to "Skills I'd bring". */
   skillsTitle?: string;
   /** Skills that matter at this company, and where Kareena learned each one. */
