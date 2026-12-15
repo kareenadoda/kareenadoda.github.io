@@ -14,13 +14,27 @@ const decorations = [
   { emoji: "💫", className: "left-[10%] bottom-[22%] text-2xl sm:text-3xl", delay: 1.2 },
 ] as const;
 
+/**
+ * The sunflower lives on the home screen only: a layer over the first screen,
+ * above the cloud, photos and pills, so it never hides behind anything while
+ * someone chases it. It scrolls away with the home screen and can't run down
+ * into the sections. The intro, the game and the story cards still cover it.
+ */
+export function HomeSunflower() {
+  const sunflower = decorations[0];
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[70] h-svh overflow-hidden" aria-hidden>
+      <RunawayEmoji emoji={sunflower.emoji} className={sunflower.className} delay={sunflower.delay} />
+    </div>
+  );
+}
+
 export function FloatingEmojis() {
   return (
+    <>
     <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
-      {decorations.map(({ emoji, className, delay }) =>
-        emoji === "🌻" ? (
-          <RunawayEmoji key={emoji} emoji={emoji} className={className} delay={delay} />
-        ) : (
+      {decorations.slice(1).map(({ emoji, className, delay }) =>
+        (
           <motion.span
             key={emoji}
             className={`absolute select-none ${className}`}
@@ -31,6 +45,7 @@ export function FloatingEmojis() {
         ),
       )}
     </div>
+    </>
   );
 }
 
@@ -67,6 +82,12 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
       if (!el) return;
       const r = el.getBoundingClientRect();
       if (!r.width) return;
+      // Its area: the home screen layer, or whatever part of it is on screen.
+      const box = el.parentElement!.getBoundingClientRect();
+      const minX = Math.max(box.left, 0);
+      const maxX = Math.min(box.right, innerWidth);
+      const minY = Math.max(box.top, 0);
+      const maxY = Math.min(box.bottom, innerHeight);
       let ox = x.get();
       let oy = y.get();
       const cx = r.left + r.width / 2;
@@ -79,7 +100,7 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
         if (!side) {
           // Circle off towards whichever side has more room.
           const room = (sx: number, sy: number) =>
-            Math.min(cx + sx * 80, innerWidth - cx - sx * 80, cy + sy * 80, innerHeight - cy - sy * 80);
+            Math.min(cx + sx * 80 - minX, maxX - cx - sx * 80, cy + sy * 80 - minY, maxY - cy - sy * 80);
           side = room(-uy, ux) >= room(uy, -ux) ? 1 : -1;
         }
         const push = (1 - d / FLEE_RADIUS) * 2.6;
@@ -103,12 +124,12 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
       const nx = cx + vx;
       const ny = cy + vy;
       const half = r.width / 2;
-      if (nx < EDGE + half || nx > innerWidth - EDGE - half) {
+      if (nx < minX + EDGE + half || nx > maxX - EDGE - half) {
         ox -= vx;
         vy += Math.sign(vy || (mouse ? cy - mouse.y : 1)) * 1.5;
         vx *= -0.3;
       }
-      if (ny < EDGE + half || ny > innerHeight - EDGE - half) {
+      if (ny < minY + EDGE + half || ny > maxY - EDGE - half) {
         oy -= vy;
         vx += Math.sign(vx || (mouse ? cx - mouse.x : 1)) * 1.5;
         vy *= -0.3;
@@ -132,7 +153,14 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
   return (
     <motion.span ref={ref} className={`absolute select-none ${className}`} style={{ x, y }}>
       <motion.span className="inline-block" animate={float(delay, 8)}>
-        {emoji}
+        {/* A gentle 10% grow-and-shrink, so it catches the eye. */}
+        <motion.span
+          className="inline-block"
+          animate={{ scale: [1, 1.1, 1] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        >
+          {emoji}
+        </motion.span>
       </motion.span>
     </motion.span>
   );

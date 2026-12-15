@@ -133,7 +133,10 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
       <div
         ref={slotRef}
         className="group relative"
-        style={{ visibility: open ? "hidden" : "visible" }}
+        // While the card is away, hide its slot completely. Opacity as well as
+        // visibility: Safari keeps drawing the tilted photos (each on its own
+        // layer) under visibility alone.
+        style={{ visibility: open ? "hidden" : "visible", opacity: open ? 0 : 1 }}
         onDoubleClick={openCard}
         onPointerUp={onPointerUp}
         // Don't select words on a double-click.
@@ -169,13 +172,21 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
                     aria-modal="true"
                     aria-label={`${title}: the story`}
                   >
-                    {/* Front: the card itself, as it was on the page */}
+                    {/* Front while it spins: just the name, role and dates in the
+                        card's colour (no photos). */}
                     <div
-                      className="absolute inset-0 overflow-hidden"
+                      className={`note-stitched border-soft absolute inset-0 overflow-hidden p-6 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:p-8 ${backColour[color]}`}
                       style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
                       aria-hidden
                     >
-                      {children}
+                      <p className="font-display text-xl font-bold leading-tight text-[var(--color-ink)] sm:text-2xl">
+                        {title}
+                      </p>
+                      {(subtitle || period) && (
+                        <p className="mt-1 font-hand text-base text-[var(--color-muted)]">
+                          {[subtitle, period].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </div>
                     {/* Back: the story */}
                     <div

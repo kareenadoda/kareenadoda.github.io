@@ -66,10 +66,10 @@ export function AboutSection() {
         animate="show"
         className="space-y-3"
       >
-        <LabelTag color="pink">AI Skills</LabelTag>
-        <SkillsChips items={aiSkills} />
-        <LabelTag color="yellow">Technical Skills</LabelTag>
+        <LabelTag color="pink">Technical Skills</LabelTag>
         <SkillsChips items={skills} />
+        <LabelTag color="yellow">AI Skills</LabelTag>
+        <SkillsChips items={aiSkills} />
         <LabelTag color="pink">Product Skills</LabelTag>
         <SkillsChips items={productSkills} />
       </motion.div>

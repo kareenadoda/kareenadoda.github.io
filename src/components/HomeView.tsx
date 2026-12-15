@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { Background } from "@/components/Background";
+import { HomeSunflower } from "@/components/scrapbook/Doodles";
 import { Navigation, type TabId } from "@/components/Navigation";
 import { SectionPanel } from "@/components/SectionPanel";
 import { HeroIntro } from "@/components/scrapbook/HeroIntro";
@@ -126,8 +127,9 @@ export function HomeView({ company }: HomeViewProps) {
       <ContactButton />
       <GameLauncher pageRef={pageRef} />
       <SparkleTrail />
-      <div ref={pageRef} className="[@media(min-width:1200px)_and_(min-height:760px)]:[--hero-h:48.6rem]">
+      <div ref={pageRef} className="relative [@media(min-width:1200px)_and_(min-height:760px)]:[--hero-h:48.6rem]">
         <Background />
+        <HomeSunflower />
         {/* First screen: the hero, centred just above the pills. It's outside
             <main> so it can be wider than the sections. */}
         <div
