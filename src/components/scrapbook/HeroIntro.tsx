@@ -266,6 +266,11 @@ export function HeroIntro({
       coverRef.current
         ? centreOf(coverRef.current.getBoundingClientRect())
         : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    // How much bigger the cloud opens than it lands: 1.4x, or less on phones,
+    // where it has to fit the screen with some stripes showing either side.
+    const shape = el.querySelector("[data-blob] svg path")?.getBoundingClientRect() ?? blob;
+    const screenW = coverRef.current?.getBoundingClientRect().width ?? window.innerWidth;
+    const big = Math.min(1.4, (screenW * 0.8) / shape.width);
     // How far on screen 1px of our own movement is (zoom can change it).
     const c0 = centreOf(blob);
     el.style.transform = "translate(100px, 100px)";
@@ -294,11 +299,11 @@ export function HeroIntro({
     };
 
     (async () => {
-      await animate(el, { x: dx, y: dy, scale: 1.3, opacity: 0 }, { duration: 0 });
+      await animate(el, { x: dx, y: dy, scale: big * 0.93, opacity: 0 }, { duration: 0 });
       // Tell the animator where the words start (matches hiddenWord below).
       await animate(".intro-word", { opacity: 0, filter: "blur(6px)", y: 8 }, { duration: 0 });
       requestAnimationFrame(recentre);
-      await animate(el, { opacity: 1, scale: 1.4 }, { duration: 0.7, ease: "easeOut" });
+      await animate(el, { opacity: 1, scale: big }, { duration: 0.7, ease: "easeOut" });
       if (cancelled) return;
       await animate(
         ".intro-eyebrow",
@@ -317,7 +322,7 @@ export function HeroIntro({
       sparkleBurst(window.innerWidth / 2, window.innerHeight / 2);
       await animate(
         el,
-        { rotate: [0, -3.5, 3.5, -2.5, 2.5, -1, 0], scale: [1.4, 1.46, 1.4] },
+        { rotate: [0, -3.5, 3.5, -2.5, 2.5, -1, 0], scale: [big, big * 1.04, big] },
         { duration: 0.7, ease: "easeInOut" },
       );
       if (cancelled) return;
