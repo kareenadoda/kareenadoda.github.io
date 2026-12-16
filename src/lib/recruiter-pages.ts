@@ -26,6 +26,8 @@ export type RecruiterPage = {
   skills: { skill: string; learnedAt: string; howItApplies: string }[];
   /** Optional short intro to a project, shown just before the "fit" note. */
   spotlight?: { title: string; body: string };
+  /** Show the spotlight above the skills note instead of below it. */
+  spotlightFirst?: boolean;
   /** Why Kareena would be a good fit at the company. Omit to skip that note. */
   fit?: { title: string; body: string }[];
   /** Heading for the "learned" note; defaults to "What I've learned about <company>". */

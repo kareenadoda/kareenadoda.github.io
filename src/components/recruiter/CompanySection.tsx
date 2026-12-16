@@ -11,12 +11,17 @@ import type {
 
 /** Recruiter-only tab, styled after the Projects section: one sticky note per subsection. */
 export function CompanySection({ page }: { page: RecruiterPage }) {
-  const notes: {
+  type Note = {
     title: string;
     /** A short paragraph instead of bullets (used for the spotlight note). */
     paragraph?: string;
     items: { lead: string; meta?: string; body: string; notes?: HandwrittenNotesData }[];
-  }[] = [
+  };
+  const spotlight: Note[] = page.spotlight
+    ? [{ title: page.spotlight.title, paragraph: page.spotlight.body, items: [] }]
+    : [];
+  const allNotes: Note[] = [
+    ...(page.spotlightFirst ? spotlight : []),
     {
       title: page.skillsTitle ?? "Skills I'd bring",
       items: page.skills.map((s) => ({
@@ -28,9 +33,7 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
         body: s.howItApplies,
       })),
     },
-    ...(page.spotlight
-      ? [{ title: page.spotlight.title, paragraph: page.spotlight.body, items: [] }]
-      : []),
+    ...(page.spotlightFirst ? [] : spotlight),
     {
       title: `Why I'd be a good fit at ${page.company}`,
       items: (page.fit ?? []).map((f) => ({ lead: f.title, body: f.body })),
@@ -43,7 +46,8 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
       title: n.title,
       items: n.items.map((i) => ({ lead: i.title, body: i.body })),
     })),
-  ].filter((note) => note.paragraph || note.items.length > 0); // skip empty sections
+  ];
+  const notes = allNotes.filter((note) => note.paragraph || note.items.length > 0); // skip empty sections
 
   return (
     <div className="space-y-5">
