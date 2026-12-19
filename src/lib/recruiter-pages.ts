@@ -20,6 +20,8 @@ export type RecruiterPage = {
   company: string;
   /** Line under the "Kareena at <company>" heading; defaults to a short thank-you. */
   intro?: string;
+  /** Optional video shown right under the intro. */
+  video?: PageVideo;
   /** Heading for the skills note; defaults to "Skills I'd bring". */
   skillsTitle?: string;
   /** Skills that matter at this company, and where Kareena learned each one. */
@@ -36,6 +38,15 @@ export type RecruiterPage = {
   learned: { title: string; body: string; notes?: HandwrittenNotes }[];
   /** Extra bullet notes shown after the "learned" note, e.g. fun facts. */
   extraNotes?: { title: string; items: { title: string; body: string }[] }[];
+};
+
+export type PageVideo = {
+  title: string;
+  /** MP4 (H.264) path under public/p/<random>/, e.g. "/p/<random>/intro.mp4". */
+  src: string;
+  /** Still image shown before the video plays, also under public/p/<random>/. */
+  poster?: string;
+  caption?: string;
 };
 
 /** Expandable handwritten note pages shown under a "learned" bullet. */

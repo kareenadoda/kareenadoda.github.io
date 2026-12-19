@@ -62,6 +62,26 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
           ))}
       </div>
 
+      {page.video && (
+        <StickyNote color="white" className="!p-4">
+          <h3 className="font-display text-lg font-bold">{page.video.title}</h3>
+          <video
+            src={page.video.src}
+            poster={page.video.poster}
+            aria-label={page.video.title}
+            controls
+            playsInline
+            preload="metadata"
+            className="border-soft mt-3 max-h-[70vh] w-full"
+          />
+          {page.video.caption && (
+            <p className="mt-2 font-hand text-base leading-snug text-[var(--color-muted)]">
+              {page.video.caption}
+            </p>
+          )}
+        </StickyNote>
+      )}
+
       <div className="space-y-4">
         {notes.map((note, i) => (
           <motion.div
