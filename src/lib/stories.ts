@@ -14,6 +14,18 @@ export type Story = {
   team?: boolean;
 };
 
+/** One labelled block on the back of a card. */
+export type StoryPart = { label: string; text: string };
+
+/** The usual need / built / result story as labelled blocks. */
+export function storyParts(story: Story): StoryPart[] {
+  return [
+    { label: "What was needed", text: story.need },
+    { label: story.team ? "What we built" : "What I built", text: story.built },
+    { label: "What it achieved", text: story.result },
+  ];
+}
+
 export const stories: Record<string, Story> = {
   // ── Experience ────────────────────────────────────────────────────────────
   "amazon-2026": {
