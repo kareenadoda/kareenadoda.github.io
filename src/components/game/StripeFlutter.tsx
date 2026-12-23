@@ -152,7 +152,10 @@ export function StripeFlutter({ active, onExit }: StripeFlutterProps) {
       g.birdY = g.H / 2;
       g.vy = 0;
       g.score = 0;
-      g.lastScored = birdStripe() + 2; // the easy starting stripes don't count
+      // Every pipe ahead of the bird counts, so clearing the first one makes 1.
+      // (Only a pipe it already starts more than halfway through is left out.)
+      const birdAt = (birdX() - cx()) / ZOOM + cx();
+      g.lastScored = Math.floor((birdAt - STRIPE / 2) / PERIOD);
       setScore(0);
     };
     resetWorld();
