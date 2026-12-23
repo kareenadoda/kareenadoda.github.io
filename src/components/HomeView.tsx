@@ -12,7 +12,6 @@ import { ContactButton } from "@/components/scrapbook/ContactButton";
 import { SparkleTrail } from "@/components/scrapbook/SparkleTrail";
 import { GameLauncher } from "@/components/game/GameLauncher";
 import { CompanySection } from "@/components/recruiter/CompanySection";
-import { sections } from "@/lib/sections";
 import type { RecruiterPage } from "@/lib/recruiter-pages";
 
 type HomeViewProps = {
@@ -34,10 +33,6 @@ export function HomeView({ company }: HomeViewProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
-
-  // The company tab has no subtitle line; the other tabs keep theirs.
-  const subtitle =
-    active === "company" ? undefined : sections.find((s) => s.id === active)!.subtitle;
 
   // An invisible marker right above the pills: where they naturally sit.
   const markerRef = useRef<HTMLDivElement>(null);
@@ -205,16 +200,6 @@ export function HomeView({ company }: HomeViewProps) {
           <div className="h-12 sm:h-16" aria-hidden />
 
           <div ref={sectionsRef} aria-hidden />
-          {subtitle && (
-            <motion.p
-              key={subtitle}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mb-5 text-center font-hand text-base text-[var(--color-muted)]"
-            >
-              🌻 {subtitle} 💫
-            </motion.p>
-          )}
 
           <SectionPanel
             active={active}

@@ -155,13 +155,19 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
           >
             <Component />
           </div>
+        ) : tab === "geek-out" ? (
+          // The board breaks out of the page column to fill the screen. It's an
+          // inner div so the ring still turns every page around the same centre.
+          <div
+            className="relative left-1/2 z-10 -translate-x-1/2"
+            style={{ width: "min(100vw - clamp(1rem, 4vw, 4rem), 100rem)" }}
+          >
+            <Component />
+          </div>
         ) : (
           <StickyNote
             color={sectionNoteColor[tab as SectionId]}
             variant="plain"
-            tape={tab === "geek-out"}
-            tapeVariant="yellow"
-            hoverWiggle={tab !== "geek-out"}
             className="relative z-10"
           >
             <Component />

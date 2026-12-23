@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { LabelTag } from "@/components/scrapbook/LabelTag";
 import { getSupabaseClient, isCommentsEnabled } from "@/lib/supabase/client";
 import type { FeatureCommentRow } from "@/lib/supabase/database";
 
@@ -107,24 +106,25 @@ export function FeatureComments() {
   }
 
   return (
-    <div className="space-y-3 pt-2">
-      <LabelTag color="pink" className="!px-5 !py-2 !text-lg">
-        Leave a comment:
-      </LabelTag>
+    <section className="grid items-start gap-x-5 gap-y-8 lg:grid-cols-2">
+      <div>
+      <h3 className="mb-5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        Leave a comment
+      </h3>
 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="matte-paper border-soft rounded-[var(--radius-soft)] bg-[var(--color-note-white)]/80 p-4 shadow-paper-sm sm:p-5"
+        className="relative rounded-[1.75rem] bg-[#fffdfb] p-5 shadow-[0_18px_36px_-14px_rgba(90,35,60,.38)] sm:p-6"
       >
         {submitted ? (
-          <p className="font-hand text-sm leading-relaxed text-[var(--color-muted)]">
+          <p className="text-[16px] leading-relaxed text-[var(--color-muted)]">
             Thanks! I&apos;ll post your comment after I take a quick look : D
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
-            <p className="font-hand text-xs leading-relaxed text-[var(--color-muted)]">
+            <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
               Optional name — leave blank to stay anonymous. Comments show up
               after I approve them!
             </p>
@@ -138,7 +138,7 @@ export function FeatureComments() {
                 placeholder="Your name (optional)"
                 maxLength={MAX_NAME}
                 autoComplete="name"
-                className="w-full rounded-[var(--radius-soft-sm)] border border-[var(--color-border-soft)] bg-white/90 px-3 py-2 font-hand text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-note-pink)]/60"
+                className="w-full rounded-2xl bg-[#f3f1ee] px-4 py-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/75 focus:outline-none focus:ring-2 focus:ring-[var(--color-rose-ink)]"
               />
             </label>
 
@@ -151,7 +151,7 @@ export function FeatureComments() {
                 maxLength={MAX_BODY}
                 rows={4}
                 required
-                className="w-full resize-y rounded-[var(--radius-soft-sm)] border border-[var(--color-border-soft)] bg-white/90 px-3 py-2 font-hand text-sm leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-note-pink)]/60"
+                className="w-full resize-y rounded-2xl bg-[#f3f1ee] px-4 py-3 text-[16px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/75 focus:outline-none focus:ring-2 focus:ring-[var(--color-rose-ink)]"
               />
             </label>
 
@@ -169,7 +169,7 @@ export function FeatureComments() {
             </label>
 
             {error && (
-              <p className="font-hand text-sm text-[#b42318]" role="alert">
+              <p className="text-[16px] text-[#b42318]" role="alert">
                 {error}
               </p>
             )}
@@ -177,39 +177,40 @@ export function FeatureComments() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-[var(--radius-pill)] border border-[var(--color-border-soft)] bg-[var(--color-note-pink)] px-5 py-2 font-display text-sm font-bold text-[var(--color-ink)] shadow-paper-sm transition hover:shadow-paper-hover hover:bg-[var(--color-note-pink-deep)] disabled:opacity-60"
+              className="rounded-full bg-[var(--color-rose-ink)] px-6 py-3 text-[16px] font-semibold text-white transition hover:brightness-110 active:scale-95 disabled:opacity-60"
             >
               {submitting ? "Sending…" : "Drop comment"}
             </button>
           </form>
         )}
       </motion.div>
+      </div>
 
-      <div className="space-y-2">
-        <p className="font-display text-xs font-bold uppercase tracking-wide text-[var(--color-muted)]/80">
+      <div>
+        <h3 className="mb-5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
           From visitors
-        </p>
+        </h3>
 
         {loadingList ? (
-          <p className="font-hand text-sm text-[var(--color-muted)]">Loading…</p>
+          <p className="text-[16px] text-[var(--color-muted)]">Loading…</p>
         ) : comments.length === 0 ? (
-          <p className="font-hand text-sm text-[var(--color-muted)]">
+          <p className="text-[16px] text-[var(--color-muted)]">
             No comments yet — be the first!
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {comments.map((c) => (
               <li
                 key={c.id}
-                className="matte-paper border-soft rounded-[var(--radius-soft-sm)] bg-[var(--color-note-yellow)]/40 px-4 py-3 shadow-paper-sm"
+                className="min-w-0 break-words rounded-[1.4rem] bg-[#fff3c4] p-5 shadow-[0_14px_28px_-14px_rgba(90,35,60,.38)]"
               >
-                <p className="font-display text-xs font-bold text-[var(--color-ink)]">
+                <p className="text-[15px] font-bold text-[var(--color-ink)]">
                   {formatAuthor(c.display_name)}
-                  <span className="ml-2 font-hand font-normal text-[var(--color-muted)]">
+                  <span className="ml-2 font-normal text-[var(--color-muted)]">
                     · {formatWhen(c.created_at)}
                   </span>
                 </p>
-                <p className="mt-1.5 font-hand text-sm leading-relaxed text-[var(--color-muted)]">
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[var(--color-muted)]">
                   {c.body}
                 </p>
               </li>
@@ -217,6 +218,6 @@ export function FeatureComments() {
           </ul>
         )}
       </div>
-    </div>
+    </section>
   );
 }
