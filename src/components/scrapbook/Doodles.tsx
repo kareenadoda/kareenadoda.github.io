@@ -88,19 +88,24 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
       }
       const r = el.getBoundingClientRect();
       if (!r.width) return;
-      // Its area: the home screen layer, or whatever part of it is on screen.
+      // Its area is the whole home screen layer, even when partly scrolled away.
       const box = el.parentElement!.getBoundingClientRect();
-      const minX = Math.max(box.left, 0);
-      const maxX = Math.min(box.right, innerWidth);
-      const minY = Math.max(box.top, 0);
-      const maxY = Math.min(box.bottom, innerHeight);
+      const { left: minX, right: maxX, top: minY, bottom: maxY } = box;
+      if (maxY <= 0) {
+        // Scrolled down to the sections: wait at its usual spot, unseen.
+        vx = vy = side = 0;
+        x.set(0);
+        y.set(0);
+        return;
+      }
       let ox = x.get();
       let oy = y.get();
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       const d = mouse ? Math.hypot(cx - mouse.x, cy - mouse.y) : Infinity;
 
-      if (mouse && d < FLEE_RADIUS) {
+      const fleeing = d < FLEE_RADIUS;
+      if (mouse && fleeing) {
         const ux = (cx - mouse.x) / (d || 1);
         const uy = (cy - mouse.y) / (d || 1);
         if (!side) {
@@ -126,18 +131,20 @@ function RunawayEmoji({ emoji, className, delay }: { emoji: string; className: s
       ox += vx;
       oy += vy;
 
-      // Stay on screen: slide along an edge rather than stopping dead.
+      // Stay on screen: slide along an edge rather than stopping dead. Only
+      // moving outwards counts, so it can always get back in, and only a chase
+      // gives it the sideways kick, so it never bounces around by itself.
       const nx = cx + vx;
       const ny = cy + vy;
       const half = r.width / 2;
-      if (nx < minX + EDGE + half || nx > maxX - EDGE - half) {
+      if ((vx < 0 && nx < minX + EDGE + half) || (vx > 0 && nx > maxX - EDGE - half)) {
         ox -= vx;
-        vy += Math.sign(vy || (mouse ? cy - mouse.y : 1)) * 1.5;
+        if (fleeing) vy += Math.sign(vy || (mouse ? cy - mouse.y : 1)) * 1.5;
         vx *= -0.3;
       }
-      if (ny < minY + EDGE + half || ny > maxY - EDGE - half) {
+      if ((vy < 0 && ny < minY + EDGE + half) || (vy > 0 && ny > maxY - EDGE - half)) {
         oy -= vy;
-        vx += Math.sign(vx || (mouse ? cx - mouse.x : 1)) * 1.5;
+        if (fleeing) vx += Math.sign(vx || (mouse ? cx - mouse.x : 1)) * 1.5;
         vy *= -0.3;
       }
       if (Math.abs(ox) < 0.05 && Math.abs(vx) < 0.05) ox = 0;
