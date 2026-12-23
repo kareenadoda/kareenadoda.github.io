@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { LabelTag } from "@/components/scrapbook/LabelTag";
 
 const favouriteSongs = [
   {
@@ -17,13 +16,11 @@ const favouriteSongs = [
 export function CurrentFavouriteSongSection() {
   return (
     <div className="space-y-3">
-      <LabelTag color="yellow">Current Favourite Songs</LabelTag>
-
-      <p className="font-hand text-sm text-[var(--color-muted)]">
+      <p className="text-[17px]">
         on repeat lately 🎧
       </p>
 
-      <div className="flex gap-2">
+      <div className="flex max-w-2xl gap-3">
         {favouriteSongs.map((song) => (
           <div
             key={song.src}

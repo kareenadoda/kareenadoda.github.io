@@ -38,9 +38,9 @@ export const stories: Record<string, Story> = {
   "rutgers-la": {
     need: "Data Structures is one of the toughest early CS courses at Rutgers, with lots of students across lots of sections. Students needed hands-on help, and the course needed every recitation to feel the same.",
     built:
-      "As a Learning Assistant I led recitations for 3 cohorts of 80+ students, working through HashMaps, Trees, Queues and the rest. Now, as Lead LA, I manage a team of 30 learning assistants and run the kickoffs and staff meetings that keep every section consistent.",
+      "As a Learning Assistant I led recitations for 3 cohorts of 80+ students, working through HashMaps, Trees, Queues and the rest. Later, as Lead LA, I managed a team of 30 learning assistants and ran the kickoffs and staff meetings that kept every section consistent.",
     result:
-      "I bring the pain points students keep hitting back to the Department Head, so the course materials get better each semester. Fewer students stuck, more students confident.",
+      "I brought the pain points students kept hitting back to the Department Head, so the course materials got better each semester. Fewer students stuck, more students confident.",
   },
   amazon: {
     need: "Getting a merchant through onboarding and loyalty integration took around 6 weeks of review, and a lot of it was manual. Using SQL on real onboarding cases, I mapped 13 manual steps that were slowing everything down.",

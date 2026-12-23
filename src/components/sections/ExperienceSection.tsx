@@ -1,121 +1,143 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { experiences } from "@/lib/profile";
-import { LabelTag } from "@/components/scrapbook/LabelTag";
-import { SectionHeading } from "@/components/sections/SectionHeading";
-import { StickyNote } from "@/components/scrapbook/StickyNote";
-import { SpotlightGallery } from "@/components/scrapbook/SpotlightGallery";
-import { WashiTape } from "@/components/scrapbook/WashiTape";
+import { AnimatePresence, motion } from "framer-motion";
+import { experiences, type ExperienceEntry } from "@/lib/profile";
 import { FlipStory } from "@/components/scrapbook/FlipStory";
+import { PanelHeading, WidePanel } from "@/components/sections/WidePanel";
 import { stories } from "@/lib/stories";
 
-function ExperienceCard({
-  entry,
-  index,
-}: {
-  entry: (typeof experiences)[0];
-  index: number;
-}) {
-  const noteColor = index % 2 === 0 ? "yellow" : "white";
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-rose-ink)]";
+
+/** Every photo keeps its own shape, so nobody is ever cropped out. */
+function Photos({ photos }: { photos: NonNullable<ExperienceEntry["gallery"]> }) {
+  const [shown, setShown] = useState(0);
+  const photo = photos[shown];
+  // A quick tap between photos isn't a double-tap for the story.
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.06, duration: 0.35 }}
-    >
-      <FlipStory
-        story={stories[entry.id]}
-        title={entry.organization}
-        subtitle={entry.role}
-        period={entry.period}
-        color={noteColor}
-      >
-      <StickyNote
-        color={noteColor}
-        variant={entry.kind === "club" ? "dashed" : "plain"}
-        className="!p-4 !pb-8"
-      >
-        {entry.gallery && entry.gallery.length >= 2 && (
-          <SpotlightGallery photos={entry.gallery} />
-        )}
-
-        {entry.image && !entry.gallery && (
-          <div className="relative mb-4">
-            <WashiTape
-              variant="pink-stripe"
-              className="absolute -top-2.5 left-4 z-20 w-14"
-              rotation={-5}
-            />
-            <div
-              className="border-soft relative overflow-hidden rounded-[var(--radius-soft-sm)] bg-white p-1.5 shadow-paper-sm"
-              style={{ rotate: "-1deg" }}
+    <div>
+      <Image
+        key={photo.src}
+        src={photo.src}
+        alt={photo.alt}
+        width={photo.size[0]}
+        height={photo.size[1]}
+        className="mx-auto h-auto max-h-[min(38rem,72svh)] w-auto max-w-full rounded-[1.4rem]"
+      />
+      <p className="mt-2.5 text-center text-[15px] text-[var(--color-muted)]">{photo.alt}</p>
+      {photos.length > 1 && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2.5" onDoubleClick={stop} onPointerUp={stop}>
+          {photos.map((p, i) => (
+            <button
+              key={p.src}
+              type="button"
+              aria-label={`Show photo: ${p.alt}`}
+              aria-pressed={i === shown}
+              onClick={() => setShown(i)}
+              className={`overflow-hidden rounded-xl transition ${focusRing} ${
+                i === shown ? "ring-3 ring-[var(--color-rose-ink)]" : "opacity-75 hover:opacity-100"
+              }`}
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <Image
-                  src={entry.image}
-                  alt={entry.imageAlt ?? entry.organization}
-                  fill
-                  className="object-cover object-[center_28%]"
-                  sizes="(max-width: 640px) 90vw, 480px"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 className="font-display text-[1.25rem] font-bold leading-tight sm:text-[1.375rem]">
-            {entry.organization}
-          </h3>
-          {entry.location && (
-            <p className="font-hand text-[0.875rem] text-[var(--color-muted)]">
-              {entry.location}
-            </p>
-          )}
-        </div>
-        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3">
-          <p className="font-display text-[1.125rem] font-semibold">{entry.role}</p>
-          <p className="font-hand text-[0.9rem] text-[var(--color-muted)]">{entry.period}</p>
-        </div>
-        <ul className="mt-3 space-y-1.5">
-          {entry.bullets.map((bullet) => (
-            <li
-              key={bullet.slice(0, 40)}
-              className="font-hand text-[1.0625rem] leading-snug text-[var(--color-muted)] before:mr-1.5 before:content-['•']"
-            >
-              {bullet}
-            </li>
+              <Image src={p.src} alt="" width={p.size[0]} height={p.size[1]} className="h-20 w-auto" />
+            </button>
           ))}
-        </ul>
-      </StickyNote>
-      </FlipStory>
-    </motion.div>
+        </div>
+      )}
+    </div>
   );
 }
 
+function Role({ entry }: { entry: ExperienceEntry }) {
+  return (
+    <FlipStory story={stories[entry.id]} title={entry.organization} subtitle={entry.role} period={entry.period}>
+      <div
+        className={`grid items-start gap-x-8 gap-y-6 rounded-[2rem] bg-[#fffdfb] p-4 pb-12 shadow-[0_18px_36px_-16px_rgba(35,60,90,.4)] sm:p-6 sm:pb-12 ${
+          entry.gallery ? "xl:grid-cols-2" : ""
+        }`}
+      >
+        {entry.gallery && <Photos photos={entry.gallery} />}
+        <div className="px-1 sm:px-3 sm:pt-3">
+          {entry.highlight && (
+            <p className="mb-7">
+              <span className="block font-display text-5xl font-bold leading-none tracking-[-0.05em] text-[var(--color-rose-ink)] sm:text-7xl">
+                {entry.highlight.value}
+              </span>
+              <span className="mt-2 block text-[17px]">{entry.highlight.label}</span>
+            </p>
+          )}
+          <h3 className="font-display text-2xl font-bold leading-tight tracking-tight">{entry.role}</h3>
+          <p className="mt-1 text-[17px]">{entry.organization}</p>
+          <p className="text-[16px] text-[var(--color-muted)]">
+            {[entry.location, entry.period].filter(Boolean).join(" · ")}
+          </p>
+          <ul className="mt-5 max-w-[68ch] list-disc space-y-2.5 pl-5 text-[17px] leading-relaxed text-[var(--color-muted)]">
+            {entry.bullets.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </FlipStory>
+  );
+}
+
+/** Pick a role on the left; its photos, biggest result and details fill the right. */
 export function ExperienceSection() {
-  const work = experiences.filter((e) => e.kind === "work");
-  const clubs = experiences.filter((e) => e.kind === "club");
+  const [activeId, setActiveId] = useState(experiences[0].id);
+  const active = experiences.find((e) => e.id === activeId)!;
+  const groups = [
+    { label: "Work", entries: experiences.filter((e) => e.kind === "work") },
+    { label: "Clubs & Leadership", entries: experiences.filter((e) => e.kind === "club") },
+  ];
 
   return (
-    <div className="space-y-6">
-      <SectionHeading>Experience</SectionHeading>
+    <WidePanel color="#bcd8ec">
+      <PanelHeading>Experience</PanelHeading>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-8">
+        <div className="-mx-4 flex gap-6 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:space-y-6 lg:overflow-visible lg:p-0">
+          {groups.map((group) => (
+            <div key={group.label} className="shrink-0">
+              <p className="mb-2 px-4 text-[15px] font-semibold text-[var(--color-ink)]/75">{group.label}</p>
+              <div className="flex gap-1.5 lg:flex-col">
+                {group.entries.map((e) => {
+                  const on = e.id === activeId;
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setActiveId(e.id)}
+                      className={`shrink-0 rounded-[1.1rem] px-4 py-3 text-left transition-colors ${focusRing} ${
+                        on ? "bg-[var(--color-ink)] text-white" : "hover:bg-white/45"
+                      }`}
+                    >
+                      <span className="block text-[18px] font-bold leading-tight">{e.shortName}</span>
+                      <span className="block whitespace-nowrap text-[15px]">{e.period}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
 
-      <div className="space-y-4">
-        {work.map((entry, i) => (
-          <ExperienceCard key={entry.id} entry={entry} index={i} />
-        ))}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={active.id}
+            className="min-w-0"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Role entry={active} />
+          </motion.div>
+        </AnimatePresence>
       </div>
-
-      <div className="space-y-4">
-        <LabelTag color="yellow">Clubs & Leadership</LabelTag>
-        {clubs.map((entry, i) => (
-          <ExperienceCard key={entry.id} entry={entry} index={i + work.length} />
-        ))}
-      </div>
-    </div>
+    </WidePanel>
   );
 }

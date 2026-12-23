@@ -28,6 +28,8 @@ export const images = {
 export type ExperienceImage = {
   src: string;
   alt: string;
+  /** Real width and height, so it can be shown at its own shape. */
+  size: [number, number];
   rotation?: number;
   tapeVariant?: "white" | "pink-stripe" | "pink-dots";
   objectPosition?: string;
@@ -111,13 +113,15 @@ export const productSkills = [
 export type ExperienceEntry = {
   id: string;
   organization: string;
+  /** Short name for the list of roles. */
+  shortName: string;
+  /** The one result to show big. */
+  highlight?: { value: string; label: string };
   location?: string;
   role: string;
   period: string;
   bullets: string[];
   kind: "work" | "club";
-  image?: string;
-  imageAlt?: string;
   gallery?: ExperienceImage[];
 };
 
@@ -125,28 +129,28 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "amazon-2026",
     organization: "Amazon - Rufus Team",
+    shortName: "Amazon, Rufus",
+    highlight: { value: "92.7%", label: "lower tool-response latency" },
     location: "Santa Clara, CA",
     role: "Software Development Engineer Intern",
     period: "May 2026 – Aug 2026",
     kind: "work",
-    image: images.amazonSantaClara,
-    imageAlt: "View from Amazon Santa Clara office",
     gallery: [
       {
         src: images.amazonSantaClaraCourtyard,
-        alt: "SJC38",
+        alt: "SJC38", size: [1024, 768],
         rotation: -2,
         tapeVariant: "pink-stripe",
       },
       {
         src: images.amazonSantaClara,
-        alt: "View from office",
+        alt: "View from office", size: [1024, 576],
         rotation: 4,
         tapeVariant: "pink-dots",
       },
       {
         src: images.amazonSantaClaraMirror,
-        alt: "Me @ office!",
+        alt: "Me @ office!", size: [576, 1024],
         rotation: -3,
         tapeVariant: "white",
       },
@@ -161,20 +165,24 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "rutgers-la",
     organization: "Rutgers University — Dept. of Computer Science",
+    shortName: "Rutgers CS",
+    highlight: { value: "30", label: "learning assistants on the team I managed" },
     location: "New Brunswick, NJ",
     role: "Lead Learning Assistant — Data Structures",
-    period: "Aug 2025 – May 2025",
+    period: "Aug 2025 – May 2026",
     kind: "work",
     bullets: [
-      "Promoted to Lead LA: manage a team of 30 learning assistants as they lead recitation classes.",
-      "Run kickoff and staff meetings to keep the course consistent across sections.",
-      "Surface recurring student pain points to the Department Head to improve course materials.",
+      "Promoted to Lead LA: managed a team of 30 learning assistants as they led recitation classes.",
+      "Ran kickoff and staff meetings to keep the course consistent across sections.",
+      "Surfaced recurring student pain points to the Department Head to improve course materials.",
       "As Learning Assistant (Aug 2024 – May 2025): led 3 cohorts of 80+ students through HashMaps, Trees, Queues and other core data structures.",
     ],
   },
   {
     id: "amazon",
     organization: "Amazon - Grocery Team",
+    shortName: "Amazon, Grocery",
+    highlight: { value: "6 weeks to 2", label: "review time for merchant onboarding" },
     location: "New York, NY",
     role: "Software Development Engineer Intern",
     period: "May 2025 – Aug 2025",
@@ -182,13 +190,13 @@ export const experiences: ExperienceEntry[] = [
     gallery: [
       {
         src: images.amazonOffice,
-        alt: "Me @ JFK offices",
+        alt: "Me @ JFK offices", size: [768, 1024],
         rotation: -3,
         tapeVariant: "white",
       },
       {
         src: images.amazonRooftop,
-        alt: "Amazon internship — NYC rooftop",
+        alt: "Amazon internship — NYC rooftop", size: [768, 1024],
         rotation: 4,
         tapeVariant: "pink-stripe",
       },
@@ -203,6 +211,8 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "microsoft",
     organization: "Microsoft",
+    shortName: "Microsoft",
+    highlight: { value: "50+", label: "mentors across engineering, PM, sales and more" },
     location: "New York, NY",
     role: "Summer AI Mentee",
     period: "July 2024 – Aug 2024",
@@ -210,25 +220,25 @@ export const experiences: ExperienceEntry[] = [
     gallery: [
       {
         src: "/images/personal/hackathon-presentation.png",
-        alt: "Presenting to Senior Management",
+        alt: "Presenting to Senior Management", size: [800, 581],
         rotation: -3,
         tapeVariant: "white",
       },
       {
         src: "/images/personal/hackathon-team.png",
-        alt: "Hackathon Team!",
+        alt: "Hackathon Team!", size: [782, 800],
         rotation: 3,
         tapeVariant: "pink-stripe",
       },
       {
         src: "/images/personal/linkedin-empire-state.png",
-        alt: "LinkedIn @ Empire State",
+        alt: "LinkedIn @ Empire State", size: [800, 665],
         rotation: -2,
         tapeVariant: "white",
       },
       {
         src: "/images/personal/microsoft-cube-nyc.png",
-        alt: "Microsoft Cube in NYC",
+        alt: "Microsoft Cube in NYC", size: [768, 1024],
         rotation: 4,
         tapeVariant: "pink-stripe",
         objectPosition: "center 20%",
@@ -243,6 +253,8 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "idea",
     organization: "IDEA — Emerging Technologies Program, Rutgers",
+    shortName: "IDEA, Rutgers",
+    highlight: { value: "10 of 30", label: "features prioritized for the MVP" },
     location: "New Brunswick, NJ",
     role: "Research Intern — Design Research",
     period: "May 2024 – Aug 2024",
@@ -250,14 +262,14 @@ export const experiences: ExperienceEntry[] = [
     gallery: [
       {
         src: images.ideaNextBreathPoster,
-        alt: "NextBreath research poster at IDEA showcase",
+        alt: "NextBreath research poster at IDEA showcase", size: [1024, 768],
         rotation: -3,
         tapeVariant: "white",
         objectPosition: "65% center",
       },
       {
         src: images.ideaHatcheryPresentation,
-        alt: "Presentation at The Hatchery — Rutgers IDEA program",
+        alt: "Presentation at The Hatchery — Rutgers IDEA program", size: [1024, 576],
         rotation: 4,
         tapeVariant: "pink-stripe",
       },
@@ -272,12 +284,13 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "wip",
     organization: "Women in Product — Rutgers",
+    shortName: "Women in Product",
+    highlight: { value: "+60%", label: "average attendance" },
     location: "New Brunswick, NJ",
     role: "Treasurer & Events Committee Chair",
     period: "Apr 2024 – Mar 2025",
     kind: "club",
-    image: images.womenInProduct,
-    imageAlt: "Women in Product at Rutgers — group photo",
+    gallery: [{ src: images.womenInProduct, alt: "Women in Product at Rutgers", size: [1024, 768] }],
     bullets: [
       "Managed a $4,000 budget and ran 16 product workshops, competitions and networking events.",
       "Tracked attendance and member feedback in a Power BI & Tableau dashboard, raising average attendance by 60%.",
@@ -288,6 +301,7 @@ export const experiences: ExperienceEntry[] = [
   {
     id: "honors",
     organization: "Rutgers Honors College",
+    shortName: "Honors College",
     location: "New Brunswick, NJ",
     role: "Student Ambassador",
     period: "Mar 2024 – Feb 2025",

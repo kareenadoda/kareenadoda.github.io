@@ -1,115 +1,85 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { aiSkills, education, productSkills, skills } from "@/lib/profile";
-import { LabelTag } from "@/components/scrapbook/LabelTag";
-import { SectionHeading } from "@/components/sections/SectionHeading";
-import { SkillsChips } from "@/components/sections/SkillsChips";
 import { CurrentFavouriteSongSection } from "@/components/sections/CurrentFavouriteSongSection";
-const fadeUp = {
-  hidden: { opacity: 0, y: 12 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.4 },
-  }),
-};
+import { PanelHeading, WidePanel } from "@/components/sections/WidePanel";
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-x-8 gap-y-4 border-t-2 border-[var(--color-ink)]/15 py-7 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <h3 className="font-display text-2xl font-bold leading-tight tracking-tight">{label}</h3>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+/** Skills in one flowing line. The one under the cursor swells, and its
+    neighbours a little too. It's a transform, so nothing jumps to a new line. */
+function Pointers({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-6 gap-y-1.5 text-[18px] leading-snug">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="relative cursor-default py-0.5 transition-[scale,color] duration-200 ease-out before:mr-2 before:text-[var(--color-rose-ink)] before:content-['•'] hover:z-10 hover:scale-130 hover:text-[var(--color-rose-ink)] has-[+li:hover]:scale-108 [li:hover+&]:scale-108"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function AboutSection() {
   return (
-    <div className="space-y-6">
-      <SectionHeading>About Me</SectionHeading>
+    <WidePanel color="#fff6d6">
+      <div className="mb-8">
+        <PanelHeading>About Me</PanelHeading>
+      </div>
 
-      <motion.div
-        custom={0}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="matte-paper border-soft p-4"
-      >
-        <LabelTag color="pink" className="mb-3">
-          Education
-        </LabelTag>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="font-display font-bold">{education.school}</p>
-            <p className="mt-1 font-hand text-sm">{education.degree}</p>
-            <p className="font-hand text-sm text-[var(--color-muted)]">
-              {education.minor}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            <Image
-              src={education.logo}
-              alt={education.logoAlt}
-              width={40}
-              height={40}
-              className="-mt-1 h-9 w-9 object-contain sm:h-10 sm:w-10"
-            />
-            <div className="flex gap-2">
-              <LabelTag color="yellow" className="!text-xs">
-                {education.graduation}
-              </LabelTag>
-              <LabelTag color="yellow" className="!text-xs">
-                GPA {education.gpa}
-              </LabelTag>
+      <Row label="Education">
+        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
+          <div className="flex items-start gap-4">
+            <Image src={education.logo} alt={education.logoAlt} width={56} height={56} className="size-14 object-contain" />
+            <div className="text-[17px] leading-relaxed">
+              <p className="text-xl font-bold leading-tight">{education.school}</p>
+              <p className="mt-1">{education.degree}</p>
+              <p>{education.minor}</p>
             </div>
           </div>
+          <dl className="flex gap-10">
+            {[
+              ["Graduating", education.graduation],
+              ["GPA", education.gpa],
+            ].map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-[16px]">{label}</dt>
+                <dd className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </motion.div>
+      </Row>
 
-      <motion.div
-        custom={1}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="space-y-3"
-      >
-        <LabelTag color="pink">Technical Skills</LabelTag>
-        <SkillsChips items={skills} />
-        <LabelTag color="yellow">AI Skills</LabelTag>
-        <SkillsChips items={aiSkills} />
-        <LabelTag color="pink">Product Skills</LabelTag>
-        <SkillsChips items={productSkills} />
-      </motion.div>
-
-      <motion.div
-        custom={2}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="grid gap-3 sm:grid-cols-2"
-      >
-        {[
-          {
-            label: "Focus",
-            value:
-              "Full-stack · AI · Product · Cache-Augmented Generation (CAG) · Context management",
-          },
-          { label: "Currently", value: "Rutgers CS '27" },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="matte-paper border-soft-dashed px-4 py-3"
-          >
-            <LabelTag color="pink" className="!px-2 !py-0.5 !text-xs">
-              {item.label}
-            </LabelTag>
-            <p className="mt-2 font-hand text-base font-medium">{item.value}</p>
-          </div>
-        ))}
-      </motion.div>
-
-      <motion.div
-        custom={3}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="matte-paper border-soft p-4"
-      >
+      <Row label="Technical Skills">
+        <Pointers items={skills} />
+      </Row>
+      <Row label="AI Skills">
+        <Pointers items={aiSkills} />
+      </Row>
+      <Row label="Product Skills">
+        <Pointers items={productSkills} />
+      </Row>
+      <Row label="Focus">
+        <p className="text-[17px] leading-relaxed">
+          Full-stack · AI · Product · Cache-Augmented Generation (CAG) · Context management
+        </p>
+      </Row>
+      <Row label="Currently">
+        <p className="text-[17px]">Rutgers CS &apos;27</p>
+      </Row>
+      <Row label="Current Favourite Songs">
         <CurrentFavouriteSongSection />
-      </motion.div>
-    </div>
+      </Row>
+    </WidePanel>
   );
 }

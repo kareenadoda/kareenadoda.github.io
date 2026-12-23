@@ -20,14 +20,6 @@ const sectionComponents: Record<SectionId, React.ComponentType> = {
   "geek-out": GeekOutSection,
 };
 
-const sectionNoteColor: Record<SectionId, "white" | "yellow" | "pink"> = {
-  about: "yellow",
-  experience: "pink",
-  projects: "yellow",
-  "personal-life": "white",
-  "geek-out": "yellow",
-};
-
 /** Tab order, left to right, matching the navigation (company tab last). */
 const tabOrder: TabId[] = [...sections.map((s) => s.id), "company"];
 
@@ -124,7 +116,6 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
   }, [active, reduceMotion]);
 
   const tab = shown.tab;
-  const isPinterest = tab === "personal-life";
   const Component = tab === "company" ? null : sectionComponents[tab];
   const custom: Turn = { dir: shown.dir, speed: shown.speed };
 
@@ -148,15 +139,8 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
           <StickyNote color="pink" variant="plain" className="relative z-10">
             {companySection}
           </StickyNote>
-        ) : isPinterest ? (
-          <div
-            className="pin-board-shell matte-paper border-soft shadow-paper-sm relative z-10 bg-[var(--color-note-white)]"
-            data-lenis-prevent
-          >
-            <Component />
-          </div>
-        ) : tab === "geek-out" ? (
-          // The board breaks out of the page column to fill the screen. It's an
+        ) : (
+          // Sections break out of the page column to fill the screen. It's an
           // inner div so the ring still turns every page around the same centre.
           <div
             className="relative left-1/2 z-10 -translate-x-1/2"
@@ -164,14 +148,6 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
           >
             <Component />
           </div>
-        ) : (
-          <StickyNote
-            color={sectionNoteColor[tab as SectionId]}
-            variant="plain"
-            className="relative z-10"
-          >
-            <Component />
-          </StickyNote>
         )}
       </motion.div>
     </AnimatePresence>

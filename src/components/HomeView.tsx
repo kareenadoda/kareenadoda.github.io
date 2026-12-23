@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { Background } from "@/components/Background";
 import { HomeSunflower } from "@/components/scrapbook/Doodles";
@@ -21,8 +21,8 @@ type HomeViewProps = {
 
 /**
  * The first screen is the hero (cloud, photos, CS card), centred to fill it,
- * the section pills right underneath and a little "scroll" arrow. Below a soft
- * margin sit the sections themselves. Picking a pill (or the arrow) glides the
+ * with the section pills right underneath. Below a soft
+ * margin sit the sections themselves. Picking a pill glides the
  * page down until the pills sit at the top, where they stay while you scroll;
  * from then on tabs turn with the ring carousel.
  */
@@ -129,7 +129,7 @@ export function HomeView({ company }: HomeViewProps) {
             <main> so it can be wider than the sections. */}
         <div
           className="px-5 sm:px-8"
-          // Centre hero + pills + arrow (about 40rem tall together, 20% more
+          // Centre hero + pills (about 40rem tall with the room below, 20% more
           // when shown bigger) on the first screen.
           style={{ paddingTop: "max(1.5rem, calc((100svh - var(--hero-h, 40.5rem)) / 2))" }}
         >
@@ -140,9 +140,7 @@ export function HomeView({ company }: HomeViewProps) {
           </div>
         </div>
         <main
-          className={`relative mx-auto px-5 pb-24 sm:px-8 sm:pb-28 ${
-            active === "personal-life" ? "max-w-5xl" : "max-w-4xl"
-          }`}
+          className="relative mx-auto max-w-4xl px-5 pb-24 sm:px-8 sm:pb-28"
         >
           <div ref={markerRef} aria-hidden />
           {/* Section pills: stick to the top once you scroll down to the sections. */}
@@ -163,32 +161,8 @@ export function HomeView({ company }: HomeViewProps) {
             </motion.div>
           </div>
 
-          {/* Nudge to scroll, under the pills on the first screen. */}
-          <div className="flex h-16 justify-center">
-            <AnimatePresence>
-              {!stuck && (
-                <motion.button
-                  type="button"
-                  onClick={glideToSections}
-                  className="flex flex-col items-center font-hand text-base text-[var(--color-muted)] [@media(min-width:1200px)_and_(min-height:760px)]:[zoom:1.2]"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ delay: 0.2 }}
-                  aria-label="Scroll down to the sections"
-                >
-                  <span>scroll to explore</span>
-                  <motion.span
-                    className="text-2xl leading-none text-[#e0789f]"
-                    animate={{ y: [0, 7, 0] }}
-                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    ↓
-                  </motion.span>
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
+          {/* Room under the pills, so the hero and pills stay centred. */}
+          <div className="h-16" aria-hidden />
 
           {/* The rest of the first screen (as much room as above the hero), so
               the next "page" starts right at the bottom of the screen. */}

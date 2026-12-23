@@ -190,6 +190,13 @@ body {
   }
 }
 
+/* The full-width sheets the other sections sit on (see WidePanel). */
+.wide-panel {
+  border-radius: clamp(1.75rem, 3vw, 2.75rem);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6),
+    0 24px 48px -20px rgba(60, 40, 60, 0.4);
+}
+
 /* Geek Out: a full-width pink felt board. The noise is the felt's texture. */
 .soft-board {
   border-radius: clamp(1.75rem, 3vw, 2.75rem);

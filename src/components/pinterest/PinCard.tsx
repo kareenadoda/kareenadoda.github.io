@@ -2,8 +2,16 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import type { PersonalPin } from "@/lib/personal-life";
 import { useMagnetic } from "@/lib/useMagnetic";
+
+export type PersonalPin = {
+  id: string;
+  image?: string;
+  title?: string;
+  caption?: string;
+  /** Taller pin in the masonry grid */
+  tall?: boolean;
+};
 
 const flow = { type: "spring" as const, stiffness: 260, damping: 28 };
 

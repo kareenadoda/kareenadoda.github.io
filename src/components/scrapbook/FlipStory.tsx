@@ -6,7 +6,6 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import { useLenis } from "lenis/react";
 import { storyParts, type Story, type StoryPart } from "@/lib/stories";
 import { SECTION_TEXT } from "@/lib/text-sizes";
-import { LabelTag } from "@/components/scrapbook/LabelTag";
 
 type FlipStoryProps = {
   /** The card as it normally looks: also the front face while it flips. */
@@ -219,10 +218,12 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
                         </p>
                       )}
                       <div className="mt-6 space-y-6">
-                        {blocks.map((part, i) => (
+                        {blocks.map((part) => (
                           <div key={part.label}>
-                            <LabelTag color={i % 2 === 0 ? "pink" : "yellow"}>{part.label}</LabelTag>
-                            <p className="mt-2.5 whitespace-pre-line font-hand text-base leading-relaxed text-[var(--color-ink)]">
+                            <h4 className="font-display text-xl font-bold leading-tight tracking-tight text-[var(--color-rose-ink)]">
+                              {part.label}
+                            </h4>
+                            <p className="mt-1.5 whitespace-pre-line font-hand text-base leading-relaxed text-[var(--color-ink)]">
                               {part.text}
                             </p>
                           </div>
