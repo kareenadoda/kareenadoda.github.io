@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, stagger, useAnimate, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
+import { rainShower } from "@/lib/rain";
 import { sparkleBurst } from "@/lib/sparkles";
 import { PinkBlob } from "./PinkBlob";
 import { WashiTape } from "./WashiTape";
@@ -235,7 +236,7 @@ export function HeroIntro({
   // Opening, about 4s in all:
   //  1. the cloud fades in alone in the middle of the screen, a bit bigger
   //  2. the greeting, then "Kareena!" letter by letter, softly un-blur in
-  //  3. ta-da: the cloud gives a little shake and bursts into sparkles
+  //  3. ta-da: the cloud gives a little shake and bursts into sparkles and rain
   //  4. it glides into its spot while the rest of the page fades in
   // Runs before paint so nothing flashes first.
   useLayoutEffect(() => {
@@ -282,6 +283,7 @@ export function HeroIntro({
     let dx = (sc.x - c0.x) / kx;
     let dy = (sc.y - c0.y) / ky;
     let cancelled = false;
+    let stopRain = () => {};
     let centring = true;
     const glide = [0.65, 0, 0.25, 1] as const;
     const recentre = () => {
@@ -320,6 +322,7 @@ export function HeroIntro({
       // Ta-da!
       // The cloud sits in the middle of the screen now.
       sparkleBurst(window.innerWidth / 2, window.innerHeight / 2);
+      stopRain = rainShower();
       await animate(
         el,
         { rotate: [0, -3.5, 3.5, -2.5, 2.5, -1, 0], scale: [big, big * 1.04, big] },
@@ -333,6 +336,7 @@ export function HeroIntro({
     })();
     return () => {
       cancelled = true;
+      stopRain();
     };
   }, [animate, cloud, reduceMotion]);
 
