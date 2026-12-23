@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
-import type { Story } from "@/lib/stories";
+import { storyParts, type Story, type StoryPart } from "@/lib/stories";
 import { SECTION_TEXT } from "@/lib/text-sizes";
 import { LabelTag } from "@/components/scrapbook/LabelTag";
 
@@ -12,6 +12,8 @@ type FlipStoryProps = {
   /** The card as it normally looks: also the front face while it flips. */
   children: React.ReactNode;
   story?: Story;
+  /** Custom labelled blocks for the back, instead of a `story`. */
+  parts?: StoryPart[];
   title: string;
   subtitle?: string;
   period?: string;
@@ -35,7 +37,8 @@ const flipEase = [0.65, 0, 0.3, 1] as const;
  * back: what was needed, what was built, what it achieved. Tap outside, press
  * Esc, the close button or double-tap again to put it back.
  */
-export function FlipStory({ children, story, title, subtitle, period, color = "white" }: FlipStoryProps) {
+export function FlipStory({ children, story, parts, title, subtitle, period, color = "white" }: FlipStoryProps) {
+  const blocks = parts ?? (story && storyParts(story));
   const slotRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,7 +71,7 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
     ]);
 
   const openCard = async () => {
-    if (open || busy || !story || !slotRef.current) return;
+    if (open || busy || !blocks || !slotRef.current) return;
     const r = slotRef.current.getBoundingClientRect();
     top.set(r.top);
     left.set(r.left);
@@ -140,10 +143,10 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
         onDoubleClick={openCard}
         onPointerUp={onPointerUp}
         // Don't select words on a double-click.
-        onMouseDown={(e) => e.detail > 1 && story && e.preventDefault()}
+        onMouseDown={(e) => e.detail > 1 && blocks && e.preventDefault()}
       >
         {children}
-        {story && (
+        {blocks && (
           <span className="pointer-events-none absolute bottom-2 right-3 z-20 font-hand text-xs text-[var(--color-muted)] opacity-60 transition-opacity duration-300 group-hover:opacity-100">
             double-tap for the story ✨
           </span>
@@ -153,7 +156,7 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
-            {open && story && (
+            {open && blocks && (
               <div className="fixed inset-0 z-[150]" style={SECTION_TEXT}>
                 <motion.div
                   className="absolute inset-0 bg-[rgba(38,42,64,0.35)] backdrop-blur-[3px]"
@@ -216,18 +219,10 @@ export function FlipStory({ children, story, title, subtitle, period, color = "w
                         </p>
                       )}
                       <div className="mt-6 space-y-6">
-                        {[
-                          { label: "What was needed", text: story.need, tag: "pink" as const },
-                          {
-                            label: story.team ? "What we built" : "What I built",
-                            text: story.built,
-                            tag: "yellow" as const,
-                          },
-                          { label: "What it achieved", text: story.result, tag: "pink" as const },
-                        ].map((part) => (
+                        {blocks.map((part, i) => (
                           <div key={part.label}>
-                            <LabelTag color={part.tag}>{part.label}</LabelTag>
-                            <p className="mt-2.5 font-hand text-base leading-relaxed text-[var(--color-ink)]">
+                            <LabelTag color={i % 2 === 0 ? "pink" : "yellow"}>{part.label}</LabelTag>
+                            <p className="mt-2.5 whitespace-pre-line font-hand text-base leading-relaxed text-[var(--color-ink)]">
                               {part.text}
                             </p>
                           </div>

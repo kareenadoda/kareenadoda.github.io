@@ -393,7 +393,7 @@ function EditInPlace() {
 const STEPS = [
   { name: "You", note: "Give it a word" },
   { name: "Agent", note: "Decides what to do next" },
-  { name: "Llama", note: "Writes a quote about the word" },
+  { name: "Ollama", note: "Writes a quote about the word" },
   { name: "final_answer", note: "Its own tool, just to hand back the result" },
 ];
 

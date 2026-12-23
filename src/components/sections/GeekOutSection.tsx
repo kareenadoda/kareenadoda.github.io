@@ -107,7 +107,7 @@ const triedTech: FeatureNote[] = [
     title: "Built a little quotes agent with smolagents",
     demo: "agent",
     span: 6,
-    body: `I wanted to try out the Hugging Face libraries, so I decided to make an agent using their environment. I had to set up Llama (to stay on the free version) and a Gradio UI, and made a simple agent that generates quotes related to a word.
+    body: `I wanted to try out the Hugging Face libraries, so I decided to make an agent using their environment. I had to set up Ollama (to stay on the free version) and a Gradio UI, and made a simple agent that generates quotes related to a word.
 
 The goal was really just to connect all the components and see how things would work together. Along the way I learned about the final_answer tool, which I didn't think would be a separate thing, and about Langfuse and telemetry for observability.
 
@@ -154,11 +154,21 @@ That’s all I’ve tried so far - pretty good as of yet! I’m going to actuall
 const learnedTech: FeatureNote[] = [
   {
     brand: "Hugging Face",
-    platform: "Course",
-    title: "Learning the basics of agents",
+    platform: "Agents Course, passed Dec 2026",
+    title: "From the basics to my own question-answering agent",
     demo: "softmax",
     span: 12,
-    body: "Working through the basics on Hugging Face - agents, attention, embeddings, softmax and named entity recognition so far. Still completing it right now!",
+    body: `I started with the basics - agents, attention, embeddings, softmax and named entity recognition - and worked up to building an agent that picks its own tools and works through a question step by step.
+
+The final assignment is 20 questions from the GAIA benchmark, and they’re not all plain text: some come with a spreadsheet, an audio recording, a YouTube video or even a picture of a chess board.
+
+I built my agent with smolagents and ran it on my own laptop, using Qwen models through Ollama. I gave it tools to search the web, read Wikipedia, pull video transcripts, open attached files, look at images and work out chess moves with Stockfish.
+
+Answers are graded by exact match, so a right answer wrapped in a full sentence still counts as wrong. I added a check that sends the agent back to work if its final answer is too long or just pasted search results.
+
+Long web pages also had to be trimmed to fit what the model can read at once, and each question got a time limit so one stuck question couldn’t hold up the rest.
+
+The agent passed the final assignment, and that wrapped up the course!`,
   },
 ];
 
