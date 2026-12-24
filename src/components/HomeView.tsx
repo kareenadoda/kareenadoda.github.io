@@ -27,7 +27,7 @@ type HomeViewProps = {
  * from then on tabs turn with the ring carousel.
  */
 export function HomeView({ company }: HomeViewProps) {
-  const [active, setActive] = useState<TabId>("about");
+  const [active, setActive] = useState<TabId>(company?.videoFirst ? "company" : "about");
   const [stuck, setStuck] = useState(false);
   // The page is the front face of the cube when the game opens.
   const pageRef = useRef<HTMLDivElement>(null);

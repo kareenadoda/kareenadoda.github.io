@@ -32,7 +32,12 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
       <h2 className="font-display text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
         Kareena at {page.company}
       </h2>
-      <div className="mt-6 space-y-4 text-[18px] leading-relaxed sm:text-[20px]">
+      {page.video && page.videoFirst && (
+        <div className="mt-8 sm:mt-10">
+          <Video video={page.video} />
+        </div>
+      )}
+      <div className={`${page.video && page.videoFirst ? "mt-10 sm:mt-12" : "mt-6"} space-y-4 text-[18px] leading-relaxed sm:text-[20px]`}>
         {/* A blank line in the intro starts a new paragraph */}
         {intro.split(/\n\s*\n/).map((para) => (
           <p key={para}>
@@ -42,7 +47,7 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
       </div>
 
       <div className="mt-12 space-y-14 sm:mt-14 sm:space-y-16">
-        {page.video && <Video video={page.video} />}
+        {page.video && !page.videoFirst && <Video video={page.video} />}
         {page.spotlightFirst && spotlight}
         {page.skills.length > 0 && (
           <Skills title={page.skillsTitle ?? "Skills I'd bring"} skills={page.skills} />
