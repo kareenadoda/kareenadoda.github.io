@@ -61,6 +61,8 @@ type HeroIntroProps = {
   headline?: string;
   tagline?: string;
   subline?: string;
+  /** Called once the opening is over and the cloud has landed in its spot. */
+  onLanded?: () => void;
 };
 
 export function HeroIntro({
@@ -68,6 +70,7 @@ export function HeroIntro({
   headline = "Kareena!",
   tagline = profile.tagline,
   subline = profile.introSubline,
+  onLanded,
 }: HeroIntroProps) {
   const [cloud, animate] = useAnimate<HTMLDivElement>();
   const reduceMotion = useReducedMotion();
@@ -80,6 +83,8 @@ export function HeroIntro({
   // differently from Chrome, so we never compare against innerWidth).
   const coverRef = useRef<HTMLDivElement>(null);
   const autoTyping = useRef(false);
+  const onLandedRef = useRef(onLanded);
+  onLandedRef.current = onLanded;
 
   const rudeSeen = useRef(0);
   const complimentSeen = useRef(0);
@@ -250,6 +255,7 @@ export function HeroIntro({
       el.style.opacity = "1";
       words.forEach((w) => Object.assign(w.style, { opacity: "1", filter: "none", transform: "none" }));
       setIntroDone(true);
+      onLandedRef.current?.();
       return;
     }
     // Centre the cloud itself (it doesn't fill its full-width row), and grow
@@ -333,6 +339,7 @@ export function HeroIntro({
       window.scrollTo(0, 0);
       setIntroDone(true); // the cover fades while the cloud moves
       await animate(el, { x: 0, y: 0, scale: 1 }, { delay: 0.15, duration: 1.3, ease: glide });
+      if (!cancelled) onLandedRef.current?.();
     })();
     return () => {
       cancelled = true;

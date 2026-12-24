@@ -25,7 +25,7 @@ export type RecruiterPage = {
   intro?: string;
   /** Optional video shown right under the intro. */
   video?: PageVideo;
-  /** Lead with the video: above the intro, with this tab open when a visitor scrolls down. */
+  /** Lead with the video: above the intro instead of below it. */
   videoFirst?: boolean;
   /** Heading for the skills note; defaults to "Skills I'd bring". */
   skillsTitle?: string;

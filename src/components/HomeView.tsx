@@ -25,9 +25,12 @@ type HomeViewProps = {
  * margin sit the sections themselves. Picking a pill glides the
  * page down until the pills sit at the top, where they stay while you scroll;
  * from then on tabs turn with the ring carousel.
+ *
+ * On a company page that company's tab is the one already picked, and once the
+ * cloud has landed the page glides down to it by itself.
  */
 export function HomeView({ company }: HomeViewProps) {
-  const [active, setActive] = useState<TabId>(company?.videoFirst ? "company" : "about");
+  const [active, setActive] = useState<TabId>(company ? "company" : "about");
   const [stuck, setStuck] = useState(false);
   // The page is the front face of the cube when the game opens.
   const pageRef = useRef<HTMLDivElement>(null);
@@ -61,6 +64,29 @@ export function HomeView({ company }: HomeViewProps) {
       }),
     );
   };
+
+  // Company pages: a moment after the cloud lands, go to the company's tab,
+  // unless the visitor has already started doing something themselves.
+  const [landed, setLanded] = useState(false);
+  const tookOver = useRef(false);
+  const glideRef = useRef(glideToSections);
+  glideRef.current = glideToSections;
+  useEffect(() => {
+    const takeOver = () => (tookOver.current = true);
+    window.addEventListener("pointerdown", takeOver);
+    window.addEventListener("keydown", takeOver);
+    return () => {
+      window.removeEventListener("pointerdown", takeOver);
+      window.removeEventListener("keydown", takeOver);
+    };
+  }, []);
+  useEffect(() => {
+    if (!company || !landed) return;
+    const timer = setTimeout(() => {
+      if (!tookOver.current && window.scrollY <= 4) glideRef.current();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [company, landed]);
 
   // Page snap, like a PDF in single-page view: scroll freely, but if you stop
   // part-way between the home page and the sections page, it quickly finishes
@@ -136,7 +162,10 @@ export function HomeView({ company }: HomeViewProps) {
           {/* On big screens the whole first screen is shown 20% bigger. The
               zoom is on a full-size (max-w-4xl) block, so nothing gets squeezed. */}
           <div data-hero-zoom className="mx-auto w-full max-w-4xl [@media(min-width:1200px)_and_(min-height:760px)]:[zoom:1.2]">
-            <HeroIntro eyebrow={company ? `Hi ${company.company}, I'm` : undefined} />
+            <HeroIntro
+              eyebrow={company ? `Hi ${company.company}, I'm` : undefined}
+              onLanded={() => setLanded(true)}
+            />
           </div>
         </div>
         <main
