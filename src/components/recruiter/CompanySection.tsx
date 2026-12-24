@@ -1,188 +1,331 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { StickyNote } from "@/components/scrapbook/StickyNote";
-import { SectionHeading } from "@/components/sections/SectionHeading";
+import { PanelHeading, WidePanel } from "@/components/sections/WidePanel";
 import type {
   HandwrittenNotes as HandwrittenNotesData,
+  PageVideo,
   RecruiterPage,
 } from "@/lib/recruiter-pages";
 
-/** Recruiter-only tab, styled after the Projects section: one sticky note per subsection. */
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-rose-ink)]";
+
+/**
+ * Recruiter-only tab, on a full-width sheet like the other sections. Each kind
+ * of content has its own shape: the intro reads like a letter, skills are
+ * picked one at a time, the reasons share one white sheet, and what Kareena has learned
+ * is a list that opens when clicked.
+ */
 export function CompanySection({ page }: { page: RecruiterPage }) {
-  type Note = {
-    title: string;
-    /** A short paragraph instead of bullets (used for the spotlight note). */
-    paragraph?: string;
-    items: { lead: string; meta?: string; body: string; notes?: HandwrittenNotesData }[];
-  };
-  const spotlight: Note[] = page.spotlight
-    ? [{ title: page.spotlight.title, paragraph: page.spotlight.body, items: [] }]
-    : [];
-  const allNotes: Note[] = [
-    ...(page.spotlightFirst ? spotlight : []),
-    {
-      title: page.skillsTitle ?? "Skills I'd bring",
-      items: page.skills.map((s) => ({
-        lead: s.skill,
-        // "on a side project" keeps its own preposition; otherwise "learned at …"
-        meta: /^(on|in|at|from|during) /.test(s.learnedAt)
-          ? `learned ${s.learnedAt}`
-          : `learned at ${s.learnedAt}`,
-        body: s.howItApplies,
-      })),
-    },
-    ...(page.spotlightFirst ? [] : spotlight),
-    {
-      title: `Why I'd be a good fit at ${page.company}`,
-      items: (page.fit ?? []).map((f) => ({ lead: f.title, body: f.body })),
-    },
-    {
-      title: page.learnedTitle ?? `What I've learned about ${page.company}`,
-      items: page.learned.map((l) => ({ lead: l.title, body: l.body, notes: l.notes })),
-    },
-    ...(page.extraNotes ?? []).map((n) => ({
-      title: n.title,
-      items: n.items.map((i) => ({ lead: i.title, body: i.body })),
-    })),
-  ];
-  const notes = allNotes.filter((note) => note.paragraph || note.items.length > 0); // skip empty sections
+  const intro = page.intro ?? `A little page just for the ${page.company} team. Thanks for stopping by!`;
+  const spotlight = page.spotlight && <Spotlight {...page.spotlight} />;
+
+  // With no card in between, these two need a line to tell them apart.
+  const learnedFollowsSkills =
+    page.skills.length > 0 && !page.fit?.length && (!page.spotlight || !!page.spotlightFirst);
 
   return (
-    <div className="space-y-5">
-      <SectionHeading>Kareena at {page.company}</SectionHeading>
-
-      <div className="space-y-3 font-hand text-base leading-relaxed text-[var(--color-muted)]">
+    <WidePanel color="#ddd5f3">
+      <PanelHeading>Kareena at {page.company}</PanelHeading>
+      <div className="mt-6 space-y-4 text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
         {/* A blank line in the intro starts a new paragraph */}
-        {(page.intro ?? `A little page just for the ${page.company} team. Thanks for stopping by!`)
-          .split(/\n\s*\n/)
-          .map((para) => (
-            <p key={para}>{para}</p>
-          ))}
+        {intro.split(/\n\s*\n/).map((para) => (
+          <p key={para}>{para}</p>
+        ))}
       </div>
 
-      {page.video && (
-        <StickyNote color="white" className="!p-4">
-          <h3 className="font-display text-lg font-bold">{page.video.title}</h3>
-          <video
-            src={page.video.src}
-            poster={page.video.poster}
-            aria-label={page.video.title}
-            controls
-            playsInline
-            preload="metadata"
-            className="border-soft mt-3 max-h-[70vh] w-full"
+      <div className="mt-12 space-y-14 sm:mt-14 sm:space-y-16">
+        {page.video && <Video video={page.video} />}
+        {page.spotlightFirst && spotlight}
+        {page.skills.length > 0 && (
+          <Skills title={page.skillsTitle ?? "Skills I'd bring"} skills={page.skills} />
+        )}
+        {!page.spotlightFirst && spotlight}
+        {page.fit && page.fit.length > 0 && (
+          <Reasons title={`Why I'd be a good fit at ${page.company}`} items={page.fit} />
+        )}
+        {page.learned.length > 0 && (
+          <Learned
+            title={page.learnedTitle ?? `What I've learned about ${page.company}`}
+            items={page.learned}
+            divided={learnedFollowsSkills}
           />
-          {page.video.caption && (
-            <p className="mt-2 font-hand text-base leading-snug text-[var(--color-muted)]">
-              {page.video.caption}
-            </p>
-          )}
-        </StickyNote>
-      )}
+        )}
+        {page.extraNotes
+          ?.filter((note) => note.items.length > 0)
+          .map((note) => <Reasons key={note.title} title={note.title} items={note.items} />)}
+      </div>
+    </WidePanel>
+  );
+}
 
-      <div className="space-y-4">
-        {notes.map((note, i) => (
-          <motion.div
-            key={note.title}
-            initial={{ opacity: 0, x: i % 2 === 0 ? -8 : 8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.1, duration: 0.4 }}
-            style={{ rotate: i % 2 === 0 ? "-0.5deg" : "0.5deg" }}
-          >
-            <StickyNote color={i % 2 === 0 ? "white" : "yellow"} className="!p-4">
-              <h3 className="font-display text-lg font-bold">{note.title}</h3>
-              {note.paragraph && (
-                <p className="mt-2 font-hand text-base leading-relaxed text-[var(--color-muted)]">
-                  {note.paragraph}
-                </p>
-              )}
-              <ul className="mt-3 space-y-2.5 empty:hidden">
-                {note.items.map((item) => (
-                  <li
-                    key={item.lead}
-                    className="font-hand text-base leading-snug text-[var(--color-muted)] before:mr-1.5 before:content-['•']"
-                  >
-                    <span className="font-display font-bold text-[var(--color-ink)]">
-                      {item.lead}
-                    </span>
-                    {item.meta && (
-                      <span className="text-xs"> · {item.meta}</span>
-                    )}
-                    <span className="block pl-3.5">{item.body}</span>
-                    {item.notes && <HandwrittenNotes notes={item.notes} />}
-                  </li>
-                ))}
-              </ul>
-            </StickyNote>
-          </motion.div>
+function BlockTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="max-w-[28ch] text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+      {children}
+    </h3>
+  );
+}
+
+function Video({ video }: { video: PageVideo }) {
+  return (
+    <figure className="grid items-center gap-x-8 rounded-[2rem] bg-[#fffdfb] p-3 shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <video
+        src={video.src}
+        poster={video.poster}
+        aria-label={video.title}
+        controls
+        playsInline
+        preload="metadata"
+        className="max-h-[70vh] w-full rounded-[1.4rem]"
+      />
+      <figcaption className="px-3 pb-3 pt-4 lg:py-6 lg:pr-8">
+        <p className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{video.title}</p>
+        {video.caption && (
+          <p className="mt-3 text-lg leading-relaxed text-[var(--color-muted)]">{video.caption}</p>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** One story worth stopping for, so it gets the darkest block on the page. */
+function Spotlight({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="grid gap-x-12 gap-y-5 rounded-[2rem] bg-[#3a2c5c] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <BlockTitle>{title}</BlockTitle>
+      <p className="max-w-[65ch] text-lg leading-relaxed">{body}</p>
+    </section>
+  );
+}
+
+/** Card colours, borrowed from the other tabs and used in turn. */
+const skillColors = ["#fff6d6", "#cdebd5", "#f9d3de", "#cfe4f3"];
+
+/** Pick a skill; its story shows on the card, one at a time. */
+function Skills({ title, skills }: { title: string; skills: RecruiterPage["skills"] }) {
+  const [active, setActive] = useState(0);
+  return (
+    <section>
+      <BlockTitle>
+        <em>{title}</em>
+      </BlockTitle>
+      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+        <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1.5">
+          {skills.map((s, i) => (
+            <li key={s.skill}>
+              <button
+                type="button"
+                aria-pressed={i === active}
+                onClick={() => setActive(i)}
+                className={`w-full rounded-[1.1rem] px-4 py-2.5 text-left font-display text-[17px] font-bold leading-snug transition-colors lg:px-5 lg:py-3.5 lg:text-xl ${focusRing} ${
+                  i === active ? "bg-[var(--color-ink)] text-white" : "bg-white/45 hover:bg-white/75 lg:bg-transparent lg:hover:bg-white/45"
+                }`}
+              >
+                {s.skill}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {/* The cards share one grid cell, so it's always as tall as the longest
+            story and the page never jumps when switching. */}
+        <div className="grid">
+          {skills.map((s, i) => (
+            <article
+              key={s.skill}
+              style={{ backgroundColor: skillColors[i % skillColors.length] }}
+              className={`col-start-1 row-start-1 flex flex-col rounded-[2rem] p-6 lg:justify-center shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] transition-[opacity,visibility] duration-200 sm:p-10 ${
+                i === active ? "" : "invisible opacity-0"
+              }`}
+            >
+              <h4 className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+                {s.skill}
+              </h4>
+              <p className="mt-2 text-[17px] font-semibold">
+                {/* "on a side project" keeps its own preposition; otherwise "learned at …" */}
+                {/^(on|in|at|from|during) /.test(s.learnedAt)
+                  ? `learned ${s.learnedAt}`
+                  : `learned at ${s.learnedAt}`}
+              </p>
+              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
+                {s.howItApplies}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Short arguments side by side on one white sheet. */
+function Reasons({ title, items }: { title: string; items: { title: string; body: string }[] }) {
+  const columns =
+    items.length === 1 ? "" : items.length % 3 === 0 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
+  return (
+    <section className="rounded-[2rem] bg-[#fffdfb] p-6 shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] sm:p-10">
+      <BlockTitle>
+        <em>{title}</em>
+      </BlockTitle>
+      <ul className={`mt-7 grid gap-x-12 gap-y-8 ${columns}`}>
+        {items.map((item) => (
+          <li key={item.title}>
+            <h4 className="text-balance font-display text-xl font-bold leading-snug text-[var(--color-rose-ink)]">
+              {item.title}
+            </h4>
+            <p className="mt-2 max-w-[68ch] text-[17px] leading-relaxed text-[var(--color-muted)]">{item.body}</p>
+          </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One line per thing learned, like the project list. All start closed. */
+function Learned({
+  title,
+  items,
+  divided,
+}: {
+  title: string;
+  items: RecruiterPage["learned"];
+  divided: boolean;
+}) {
+  return (
+    <section className={divided ? "border-t-[3px] border-[var(--color-ink)] pt-14 sm:pt-16" : ""}>
+      <BlockTitle>
+        <em>{title}</em>
+      </BlockTitle>
+      <ul className="mt-6 border-b-2 border-[var(--color-ink)]/15">
+        {items.map((item) => (
+          <LearnedRow key={item.title} item={item} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function LearnedRow({ item }: { item: RecruiterPage["learned"][number] }) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  return (
+    <li className="border-t-2 border-[var(--color-ink)]/15">
+      <h4>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen(!open)}
+          className={`-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-5 rounded-2xl px-2 py-5 text-left transition-colors hover:bg-white/35 ${focusRing}`}
+        >
+          <span className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl">{item.title}</span>
+          <span aria-hidden className={`text-2xl leading-none transition-transform ${open ? "rotate-45" : ""}`}>
+            +
+          </span>
+        </button>
+      </h4>
+      <div id={bodyId}>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="pb-7">
+                <p className="text-lg leading-relaxed">{item.body}</p>
+                {item.notes && <HandwrittenNotes notes={item.notes} />}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </li>
+  );
+}
+
+/** A button that reveals the handwritten notes, flipped through one page at a time. */
+function HandwrittenNotes({ notes }: { notes: HandwrittenNotesData }) {
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(0);
+  const notesId = useId();
+  const count = notes.pages.length;
+  const flip = (by: number) => setShown((shown + by + count) % count);
+  const arrow = `grid size-12 place-items-center rounded-full bg-[var(--color-ink)] text-white transition-transform hover:scale-110 ${focusRing}`;
+
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={notesId}
+        onClick={() => setOpen(!open)}
+        className={`rounded-full bg-[var(--color-ink)] px-6 py-3 text-[17px] font-bold text-white transition-transform hover:scale-[1.03] ${focusRing}`}
+      >
+        {open ? "Hide my handwritten notes" : "Do you wanna see my handwritten notes?"}
+      </button>
+      <div id={notesId}>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <p className="pt-6 text-lg font-bold leading-relaxed">{notes.title}</p>
+              {count > 1 && (
+                <div className="mt-4 flex items-center justify-center gap-5 py-1">
+                  <button type="button" aria-label="Previous page" onClick={() => flip(-1)} className={arrow}>
+                    <Chevron d="M15 5l-7 7 7 7" />
+                  </button>
+                  <p aria-live="polite" className="min-w-[7rem] text-center text-[17px] font-semibold tabular-nums">
+                    Page {shown + 1} of {count}
+                  </p>
+                  <button type="button" aria-label="Next page" onClick={() => flip(1)} className={arrow}>
+                    <Chevron d="M9 5l7 7-7 7" />
+                  </button>
+                </div>
+              )}
+              {/* All pages share one grid cell, so flipping is instant and nothing jumps. */}
+              <div className="mt-4 grid place-items-center">
+                {notes.pages.map((src, i) => (
+                  <a
+                    key={src}
+                    href={src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`col-start-1 row-start-1 overflow-hidden rounded-[1.4rem] bg-white transition-[opacity,visibility] duration-200 ${focusRing} ${
+                      i === shown ? "" : "invisible opacity-0"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Handwritten notes, page ${i + 1} of ${count}`}
+                      className="h-auto max-h-[78svh] w-auto max-w-full"
+                    />
+                  </a>
+                ))}
+              </div>
+              <p className="mt-3 text-center text-[15px] text-[var(--color-muted)]">Tap the page to open it full size</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
 }
 
-/** Expandable stack of handwritten note pages, like flipping through a notebook. */
-function HandwrittenNotes({ notes }: { notes: HandwrittenNotesData }) {
-  const [open, setOpen] = useState(false);
-
+function Chevron({ d }: { d: string }) {
   return (
-    <div className="mt-2 pl-3.5">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 text-left"
-      >
-        <motion.span
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="font-display text-sm"
-          aria-hidden
-        >
-          ▸
-        </motion.span>
-        <span className="font-display text-sm font-semibold text-[var(--color-ink)] underline decoration-[var(--color-tape-pink)] decoration-2 underline-offset-4">
-          {notes.title}
-        </span>
-      </button>
-
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="space-y-5 px-1 pb-2 pt-4 sm:px-4">
-              {notes.pages.map((src, i) => (
-                <a
-                  key={src}
-                  href={src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                  style={{ rotate: i % 2 === 0 ? "-0.6deg" : "0.6deg" }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={src}
-                    alt={`${notes.title}, page ${i + 1}`}
-                    loading="lazy"
-                    className="border-soft w-full bg-[var(--color-note-white)] shadow-paper-sm"
-                  />
-                </a>
-              ))}
-              <p className="text-center font-hand text-xs text-[var(--color-muted)]">
-                Tap a page to open it full size
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
   );
 }

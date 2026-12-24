@@ -9,7 +9,6 @@ import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { PersonalLifeSection } from "@/components/sections/PersonalLifeSection";
 import { GeekOutSection } from "@/components/sections/GeekOutSection";
-import { StickyNote } from "@/components/scrapbook/StickyNote";
 import { SECTION_TEXT } from "@/lib/text-sizes";
 
 const sectionComponents: Record<SectionId, React.ComponentType> = {
@@ -135,20 +134,14 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
         style={{ transformOrigin: "50% 50%", backfaceVisibility: "hidden", ...SECTION_TEXT }}
         className="relative"
       >
-        {!Component ? (
-          <StickyNote color="pink" variant="plain" className="relative z-10">
-            {companySection}
-          </StickyNote>
-        ) : (
-          // Sections break out of the page column to fill the screen. It's an
-          // inner div so the ring still turns every page around the same centre.
-          <div
-            className="relative left-1/2 z-10 -translate-x-1/2"
-            style={{ width: "min(100vw - clamp(1rem, 4vw, 4rem), 100rem)" }}
-          >
-            <Component />
-          </div>
-        )}
+        {/* Sections break out of the page column to fill the screen. It's an
+            inner div so the ring still turns every page around the same centre. */}
+        <div
+          className="relative left-1/2 z-10 -translate-x-1/2"
+          style={{ width: "min(100vw - clamp(1rem, 4vw, 4rem), 100rem)" }}
+        >
+          {Component ? <Component /> : companySection}
+        </div>
       </motion.div>
     </AnimatePresence>
     </div>
