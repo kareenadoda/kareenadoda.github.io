@@ -26,6 +26,9 @@ const backColour = {
   pink: "matte-pink",
 };
 
+/** Parts of a card with their own buttons can opt out of flipping it. */
+const inNoFlip = (target: EventTarget) => target instanceof Element && !!target.closest("[data-no-flip]");
+
 const OPEN_TIME = 0.85;
 const CLOSE_TIME = 0.7;
 const flipEase = [0.65, 0, 0.3, 1] as const;
@@ -41,6 +44,7 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
   const slotRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const openedAt = useRef(0);
   const [dim, setDim] = useState(false); // the backdrop behind the open card
   const lenis = useLenis();
   const reduceMotion = useReducedMotion();
@@ -77,6 +81,7 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
     width.set(r.width);
     height.set(r.height);
     rotateY.set(0);
+    openedAt.current = performance.now();
     setBusy(true);
     setOpen(true);
     setDim(true);
@@ -120,7 +125,7 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
   // Phones: two quick taps on the same card.
   const lastTap = useRef(0);
   const onPointerUp = (e: React.PointerEvent) => {
-    if (e.pointerType !== "touch") return;
+    if (e.pointerType !== "touch" || inNoFlip(e.target)) return;
     const now = performance.now();
     if (now - lastTap.current < 320) {
       lastTap.current = 0;
@@ -139,7 +144,7 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
         // visibility: Safari keeps drawing the tilted photos (each on its own
         // layer) under visibility alone.
         style={{ visibility: open ? "hidden" : "visible", opacity: open ? 0 : 1 }}
-        onDoubleClick={openCard}
+        onDoubleClick={(e) => !inNoFlip(e.target) && openCard()}
         onPointerUp={onPointerUp}
         // Don't select words on a double-click.
         onMouseDown={(e) => e.detail > 1 && blocks && e.preventDefault()}
@@ -163,13 +168,15 @@ export function FlipStory({ children, story, parts, title, subtitle, period, col
                   animate={{ opacity: dim ? 1 : 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4 }}
-                  onClick={closeCard}
+                  // The click that follows a double-tap mustn't close it again
+                  // (with reduced motion the card opens instantly).
+                  onClick={() => performance.now() - openedAt.current > 400 && closeCard()}
                 />
                 <div className="pointer-events-none absolute inset-0" style={{ perspective: 1800 }}>
                   <motion.div
                     className="pointer-events-auto absolute"
                     style={{ top, left, width, height, rotateY, rotateZ, transformStyle: "preserve-3d" }}
-                    onDoubleClick={closeCard}
+                    onDoubleClick={() => performance.now() - openedAt.current > 400 && closeCard()}
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${title}: the story`}

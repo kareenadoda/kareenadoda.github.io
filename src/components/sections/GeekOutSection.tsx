@@ -4,12 +4,16 @@ import { Fragment, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useDragControls, useMotionValue, useReducedMotion } from "framer-motion";
 import { FeatureComments } from "@/components/sections/FeatureComments";
 import { demos, type DemoId } from "@/components/sections/GeekDemos";
+import { FlipStory } from "@/components/scrapbook/FlipStory";
+import type { StoryPart } from "@/lib/stories";
 
 type FeatureNote = {
   brand: string;
   platform?: string;
   title: string;
   body: string;
+  /** The longer version, on the back of the card: double-tap to flip it. */
+  details?: StoryPart[];
   /** The little working version of it shown on the card (see GeekDemos). */
   demo: DemoId;
   /** Columns out of 12 on big screens. 7 and up puts the demo beside the words. */
@@ -156,19 +160,27 @@ const learnedTech: FeatureNote[] = [
     brand: "Hugging Face",
     platform: "Agents Course, passed Dec 2026",
     title: "From the basics to my own question-answering agent",
-    demo: "softmax",
+    demo: "whoDoesWhat",
     span: 12,
-    body: `I started with the basics - agents, attention, embeddings, softmax and named entity recognition - and worked up to building an agent that picks its own tools and works through a question step by step.
+    body: `I learned how AI agents work: how a model reads and picks its words, how to give it tools, and how it works through a question step by step.
 
-The final assignment is 20 questions from the GAIA benchmark, and they’re not all plain text: some come with a spreadsheet, an audio recording, a YouTube video or even a picture of a chess board.
-
-I built my agent with smolagents and ran it on my own laptop, using Qwen models through Ollama. I gave it tools to search the web, read Wikipedia, pull video transcripts, open attached files, look at images and work out chess moves with Stockfish.
-
-Answers are graded by exact match, so a right answer wrapped in a full sentence still counts as wrong. I added a check that sends the agent back to work if its final answer is too long or just pasted search results.
-
-Long web pages also had to be trimmed to fit what the model can read at once, and each question got a time limit so one stuck question couldn’t hold up the rest.
-
-The agent passed the final assignment, and that wrapped up the course!`,
+I also learned the difference between Hugging Face, Ollama and LangGraph. They do different jobs, so you can use them together!`,
+    details: [
+      {
+        label: "What the course covers",
+        text: "The basics first (attention, embeddings, softmax), then agents: giving a model tools, letting it decide its next step, and checking what it did.",
+      },
+      {
+        label: "Hugging Face, Ollama or LangGraph?",
+        text: `Hugging Face is where you find open models, datasets and libraries like smolagents.
+Ollama runs a model on your own laptop.
+LangGraph maps out an agent's steps, so you control what happens next.`,
+      },
+      {
+        label: "My final project",
+        text: "I built an agent that answers questions from GAIA, a benchmark for AI assistants. It searches the web, opens files, looks at images and even works out chess moves, all on my laptop with smolagents and Ollama. It passed!",
+      },
+    ],
   },
 ];
 
@@ -238,6 +250,35 @@ function BoardCard({
     if (dy) y.set(y.get() + dy);
   };
 
+  const content = (
+    <div className={`flex h-full flex-col ${
+        wide ? "md:grid md:grid-cols-2" : note.tabletRow ? "md:max-lg:grid md:max-lg:grid-cols-2" : ""
+      }`}
+    >
+      {/* Same height for every demo in a row, whatever the text length.
+          Quick taps on a demo are for the demo, so they never flip the card. */}
+      <div
+        className={`grid shrink-0 ${note.span === 6 ? "min-h-[280px]" : "min-h-[260px]"}`}
+        data-no-flip
+      >
+        <Demo />
+      </div>
+      <div className={`px-3 pt-5 sm:px-4 ${note.details ? "pb-10" : "pb-4"}`}>
+        {/* The app name leads the heading, so you spot it first. */}
+        <h4 className="font-display text-xl font-bold leading-tight tracking-tight text-[var(--color-ink)] sm:text-2xl">
+          <span className="mb-1 block text-[var(--color-rose-ink)]">
+            {note.brand}
+            {note.platform && <span className="text-[16px] font-semibold tracking-normal"> · {note.platform}</span>}
+          </span>
+          {note.title}
+        </h4>
+        <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[var(--color-muted)]">
+          {note.body}
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <motion.li
       ref={card}
@@ -273,28 +314,13 @@ function BoardCard({
         />
       </span>
 
-      <div className={`flex h-full flex-col ${
-          wide ? "md:grid md:grid-cols-2" : note.tabletRow ? "md:max-lg:grid md:max-lg:grid-cols-2" : ""
-        }`}
-      >
-        {/* Same height for every demo in a row, whatever the text length. */}
-        <div className={`grid shrink-0 ${note.span === 6 ? "min-h-[280px]" : "min-h-[260px]"}`}>
-          <Demo />
-        </div>
-        <div className="px-3 pb-4 pt-5 sm:px-4">
-          {/* The app name leads the heading, so you spot it first. */}
-          <h4 className="font-display text-xl font-bold leading-tight tracking-tight text-[var(--color-ink)] sm:text-2xl">
-            <span className="mb-1 block text-[var(--color-rose-ink)]">
-              {note.brand}
-              {note.platform && <span className="text-[16px] font-semibold tracking-normal"> · {note.platform}</span>}
-            </span>
-            {note.title}
-          </h4>
-          <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[var(--color-muted)]">
-            {note.body}
-          </p>
-        </div>
-      </div>
+      {note.details ? (
+        <FlipStory parts={note.details} title={note.title} subtitle={[note.brand, note.platform].filter(Boolean).join(" ")}>
+          {content}
+        </FlipStory>
+      ) : (
+        content
+      )}
     </motion.li>
   );
 }

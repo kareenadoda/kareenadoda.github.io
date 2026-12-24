@@ -498,48 +498,60 @@ function VoiceReminder() {
   );
 }
 
-const WORDS = [
-  { word: "agents", score: 2.4 },
-  { word: "attention", score: 1.8 },
-  { word: "embeddings", score: 1.1 },
-  { word: "entities", score: 0.3 },
+const AGENT_TOOLS = [
+  {
+    name: "Hugging Face",
+    job: "find it",
+    body: "A home for open models and datasets, plus libraries like smolagents for building agents with them.",
+  },
+  {
+    name: "Ollama",
+    job: "run it",
+    body: "Downloads a model and runs it right on your own laptop, for free.",
+  },
+  {
+    name: "LangGraph",
+    job: "map it",
+    body: "Lays out an agent's steps like a flowchart, so you decide what happens next and when it loops back.",
+  },
 ];
 
-/** Real softmax over made-up scores; temperature flattens or sharpens it. */
-function Softmax() {
-  const [temp, setTemp] = useState(1);
-  const exps = WORDS.map((w) => Math.exp(w.score / temp));
-  const total = exps.reduce((a, b) => a + b, 0);
+/** Three names that get mixed up: tap one to see which job it does. */
+function WhoDoesWhat() {
+  const [active, setActive] = useState(0);
   return (
     <Stage bg="#cfe2f1">
-      <div className={`${sheet} w-full max-w-[460px] p-5`}>
-        <p className="font-display text-lg font-bold">Softmax turns scores into chances</p>
-        <ul className="mt-4 space-y-2.5">
-          {WORDS.map((w, i) => {
-            const pct = (exps[i] / total) * 100;
-            return (
-              <li key={w.word} className="grid grid-cols-[6rem_1fr_2.75rem] items-center gap-2 text-[15px]">
-                {w.word}
-                <span className="h-5 overflow-hidden rounded-full bg-[#f3f1ee]">
-                  <span className="block h-full rounded-full bg-[var(--color-rose-ink)]" style={{ width: `${pct}%` }} />
-                </span>
-                <span className="text-right font-semibold tabular-nums">{Math.round(pct)}%</span>
-              </li>
-            );
-          })}
-        </ul>
-        <label className={`${small} mt-4 block`}>
-          Temperature {temp.toFixed(1)} (lower is pickier)
-          <input
-            type="range"
-            min={0.2}
-            max={4}
-            step={0.1}
-            value={temp}
-            onChange={(e) => setTemp(Number(e.target.value))}
-            className="mt-1 block h-6 w-full accent-[var(--color-rose-ink)]"
-          />
-        </label>
+      <div className={`${sheet} w-full max-w-[400px] p-4 sm:p-5`}>
+        <p className="font-display text-lg font-bold">Who does what?</p>
+        <div role="group" aria-label="Pick a tool" className="mt-3 space-y-1.5">
+          {AGENT_TOOLS.map((tool, i) => (
+            <button
+              key={tool.name}
+              type="button"
+              aria-pressed={i === active}
+              onClick={() => setActive(i)}
+              className={`${press} flex w-full items-baseline justify-between rounded-xl px-4 py-2.5 text-left text-[16px] font-bold ${
+                i === active ? "bg-[var(--color-rose-ink)] text-white" : "bg-[#f3f1ee] hover:bg-[#ebe7e2]"
+              }`}
+            >
+              {tool.name}
+              <span className="text-[14px] font-semibold">{tool.job}</span>
+            </button>
+          ))}
+        </div>
+        {/* They share one grid cell, so the card never changes height. */}
+        <div aria-live="polite" className="mt-4 grid">
+          {AGENT_TOOLS.map((tool, i) => (
+            <p
+              key={tool.name}
+              className={`col-start-1 row-start-1 text-[15px] leading-relaxed transition-[opacity,visibility] duration-200 ${
+                i === active ? "" : "invisible opacity-0"
+              }`}
+            >
+              {tool.body}
+            </p>
+          ))}
+        </div>
       </div>
     </Stage>
   );
@@ -560,7 +572,7 @@ export const demos = {
   playlist: Playlist,
   paused: PausedProject,
   voice: VoiceReminder,
-  softmax: Softmax,
+  whoDoesWhat: WhoDoesWhat,
 };
 
 export type DemoId = keyof typeof demos;

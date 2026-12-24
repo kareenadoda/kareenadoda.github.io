@@ -334,7 +334,7 @@ export const projects: ProjectEntry[] = [
     bullets: [
       "Budgeting app with React Native, Python, FastAPI, and Plaid for secure real-time bank data.",
       "Adaptive AI for savings goals, subscriptions, and credit card benefits.",
-      "Linear regression to auto-adjust budgets; 99.95% fraud detection accuracy.",
+      "Linear regression to auto-adjust budgets, plus a fraud detection model that caught 99.55% of fraud (recall).",
     ],
   },
   {

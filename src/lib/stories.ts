@@ -82,10 +82,10 @@ export const stories: Record<string, Story> = {
 
   // ── Projects ──────────────────────────────────────────────────────────────
   finfolio: {
-    need: "We wanted a budgeting app that works from your real bank data and adapts to you, instead of a spreadsheet you forget about. Built over a weekend at HackHERS 2025.",
+    need: "We created FinFolio to help us save up for spring break! We wanted a budgeting app that works from your real bank data and adapts to you, instead of a spreadsheet you forget about. Built over a weekend at HackHERS 2025.",
     built:
       "A React Native app with a Python and FastAPI backend, using Plaid for secure, real-time bank data. Adaptive AI helps with savings goals, subscriptions and credit card benefits, and a linear regression model auto-adjusts budgets.",
-    result: "Fraud detection reached 99.95% accuracy, and FinFolio won Best Mobile App at HackHERS 2025.",
+    result: "Our fraud detection model caught 99.55% of fraud (recall), and FinFolio won Best Mobile App at HackHERS 2025.",
     team: true,
   },
   safespace: {
