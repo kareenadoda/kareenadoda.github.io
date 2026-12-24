@@ -34,8 +34,10 @@ const TURN = 62; // degrees a page travels to leave the screen
 /**
  * Jumping several tabs turns the ring through every page in between: it
  * speeds up out of the first, whips past the middle ones and eases into the
- * one picked. A single step is one smooth turn.
+ * one picked. A single step is one smooth turn, and so is a jump of more than
+ * MAX_WALK tabs, which skips the pages in between.
  */
+const MAX_WALK = 3;
 type Speed = "single" | "first" | "mid" | "last";
 const ringTurns: Record<Speed, { duration: number; ease: [number, number, number, number] }> = {
   single: { duration: 0.95, ease: [0.65, 0, 0.25, 1] },
@@ -101,7 +103,8 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
     }
     const dir = to > from ? 1 : -1;
     const path: TabId[] = [];
-    for (let i = from + dir; dir > 0 ? i <= to : i >= to; i += dir) path.push(tabOrder[i]);
+    if (Math.abs(to - from) > MAX_WALK) path.push(active);
+    else for (let i = from + dir; dir > 0 ? i <= to : i >= to; i += dir) path.push(tabOrder[i]);
     const timers: ReturnType<typeof setTimeout>[] = [];
     let at = 0;
     path.forEach((tab, i) => {
@@ -134,12 +137,10 @@ export function SectionPanel({ active, companySection }: SectionPanelProps) {
         style={{ transformOrigin: "50% 50%", backfaceVisibility: "hidden", ...SECTION_TEXT }}
         className="relative"
       >
-        {/* Sections break out of the page column to fill the screen. It's an
-            inner div so the ring still turns every page around the same centre. */}
-        <div
-          className="relative left-1/2 z-10 -translate-x-1/2"
-          style={{ width: "min(100vw - clamp(1rem, 4vw, 4rem), 100rem)" }}
-        >
+        {/* Sections break out of the page column to fill most of the screen
+            (nearly all of it on phones). It's an inner div so the ring still
+            turns every page around the same centre. */}
+        <div className="relative left-1/2 z-10 w-[calc(100vw-1rem)] -translate-x-1/2 sm:w-[min(81.6vw,85rem)]">
           {Component ? <Component /> : companySection}
         </div>
       </motion.div>

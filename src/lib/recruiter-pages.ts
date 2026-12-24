@@ -10,6 +10,9 @@ import path from "node:path";
  * with the RECRUITER_KEY secret (see scripts/recruiter-bundle.sh). Without
  * it, the committed example file is used so the route still builds.
  *
+ * Intros and body text can use **double asterisks** for bold and
+ * _underscores_ for italics.
+ *
  * Only import this from server components — it reads the filesystem at build
  * time, and each page receives just its own company's data.
  */

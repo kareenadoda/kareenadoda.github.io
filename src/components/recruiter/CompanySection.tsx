@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelHeading, WidePanel } from "@/components/sections/WidePanel";
+import { WidePanel } from "@/components/sections/WidePanel";
 import type {
   HandwrittenNotes as HandwrittenNotesData,
   PageVideo,
@@ -27,12 +27,17 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
     page.skills.length > 0 && !page.fit?.length && (!page.spotlight || !!page.spotlightFirst);
 
   return (
-    <WidePanel color="#ddd5f3">
-      <PanelHeading>Kareena at {page.company}</PanelHeading>
-      <div className="mt-6 space-y-4 text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
+    <WidePanel color="#c9dff5">
+      {/* A step smaller than the other tabs' headings: company names run long. */}
+      <h2 className="font-display text-[32px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+        Kareena at {page.company}
+      </h2>
+      <div className="mt-6 space-y-4 text-[18px] leading-relaxed sm:text-[20px]">
         {/* A blank line in the intro starts a new paragraph */}
         {intro.split(/\n\s*\n/).map((para) => (
-          <p key={para}>{para}</p>
+          <p key={para}>
+            <Rich text={para} />
+          </p>
         ))}
       </div>
 
@@ -61,6 +66,19 @@ export function CompanySection({ page }: { page: RecruiterPage }) {
   );
 }
 
+/** Page text, with **double asterisks** for bold and _underscores_ for italics. */
+function Rich({ text }: { text: string }) {
+  // Underscores inside a word (like snake_case) are left alone.
+  return text.split(/(\*\*.+?\*\*|(?<!\w)_.+?_(?!\w))/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    return part.startsWith("**") ? (
+      <strong key={i}>{part.slice(2, -2)}</strong>
+    ) : (
+      <em key={i}>{part.slice(1, -1)}</em>
+    );
+  });
+}
+
 function BlockTitle({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="max-w-[28ch] text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
@@ -71,7 +89,7 @@ function BlockTitle({ children }: { children: React.ReactNode }) {
 
 function Video({ video }: { video: PageVideo }) {
   return (
-    <figure className="grid items-center gap-x-8 rounded-[2rem] bg-[#fffdfb] p-3 shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <figure className="grid items-center gap-x-8 rounded-[2rem] bg-[#fffdfb] p-3 shadow-[0_18px_36px_-16px_rgba(35,60,90,.4)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <video
         src={video.src}
         poster={video.poster}
@@ -84,7 +102,7 @@ function Video({ video }: { video: PageVideo }) {
       <figcaption className="px-3 pb-3 pt-4 lg:py-6 lg:pr-8">
         <p className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{video.title}</p>
         {video.caption && (
-          <p className="mt-3 text-lg leading-relaxed text-[var(--color-muted)]">{video.caption}</p>
+          <p className="mt-3 text-[18px] leading-relaxed text-[var(--color-muted)]">{video.caption}</p>
         )}
       </figcaption>
     </figure>
@@ -94,15 +112,17 @@ function Video({ video }: { video: PageVideo }) {
 /** One story worth stopping for, so it gets the darkest block on the page. */
 function Spotlight({ title, body }: { title: string; body: string }) {
   return (
-    <section className="grid gap-x-12 gap-y-5 rounded-[2rem] bg-[#3a2c5c] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section className="grid gap-x-12 gap-y-5 rounded-[2rem] bg-[#1f3a5f] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <BlockTitle>{title}</BlockTitle>
-      <p className="max-w-[65ch] text-lg leading-relaxed">{body}</p>
+      <p className="max-w-[65ch] text-[18px] leading-relaxed">
+        <Rich text={body} />
+      </p>
     </section>
   );
 }
 
 /** Card colours, borrowed from the other tabs and used in turn. */
-const skillColors = ["#fff6d6", "#cdebd5", "#f9d3de", "#cfe4f3"];
+const skillColors = ["#fff6d6", "#cdebd5", "#f9d3de", "#fde0cc"];
 
 /** Pick a skill; its story shows on the card, one at a time. */
 function Skills({ title, skills }: { title: string; skills: RecruiterPage["skills"] }) {
@@ -120,7 +140,7 @@ function Skills({ title, skills }: { title: string; skills: RecruiterPage["skill
                 type="button"
                 aria-pressed={i === active}
                 onClick={() => setActive(i)}
-                className={`w-full rounded-[1.1rem] px-4 py-2.5 text-left font-display text-[17px] font-bold leading-snug transition-colors lg:px-5 lg:py-3.5 lg:text-xl ${focusRing} ${
+                className={`w-full rounded-[1.1rem] px-4 py-2.5 text-left font-display text-[16px] font-bold leading-snug transition-colors lg:px-5 lg:py-3.5 lg:text-[20px] ${focusRing} ${
                   i === active ? "bg-[var(--color-ink)] text-white" : "bg-white/45 hover:bg-white/75 lg:bg-transparent lg:hover:bg-white/45"
                 }`}
               >
@@ -136,21 +156,21 @@ function Skills({ title, skills }: { title: string; skills: RecruiterPage["skill
             <article
               key={s.skill}
               style={{ backgroundColor: skillColors[i % skillColors.length] }}
-              className={`col-start-1 row-start-1 flex flex-col rounded-[2rem] p-6 lg:justify-center shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] transition-[opacity,visibility] duration-200 sm:p-10 ${
+              className={`col-start-1 row-start-1 flex flex-col rounded-[2rem] p-6 lg:justify-center shadow-[0_18px_36px_-16px_rgba(35,60,90,.4)] transition-[opacity,visibility] duration-200 sm:p-10 ${
                 i === active ? "" : "invisible opacity-0"
               }`}
             >
               <h4 className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
                 {s.skill}
               </h4>
-              <p className="mt-2 text-[17px] font-semibold">
+              <p className="mt-2 text-[15px] font-semibold">
                 {/* "on a side project" keeps its own preposition; otherwise "learned at …" */}
                 {/^(on|in|at|from|during) /.test(s.learnedAt)
                   ? `learned ${s.learnedAt}`
                   : `learned at ${s.learnedAt}`}
               </p>
-              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
-                {s.howItApplies}
+              <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed sm:text-[20px]">
+                <Rich text={s.howItApplies} />
               </p>
             </article>
           ))}
@@ -165,7 +185,7 @@ function Reasons({ title, items }: { title: string; items: { title: string; body
   const columns =
     items.length === 1 ? "" : items.length % 3 === 0 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
   return (
-    <section className="rounded-[2rem] bg-[#fffdfb] p-6 shadow-[0_18px_36px_-16px_rgba(65,45,110,.4)] sm:p-10">
+    <section className="rounded-[2rem] bg-[#fffdfb] p-6 shadow-[0_18px_36px_-16px_rgba(35,60,90,.4)] sm:p-10">
       <BlockTitle>
         <em>{title}</em>
       </BlockTitle>
@@ -175,7 +195,9 @@ function Reasons({ title, items }: { title: string; items: { title: string; body
             <h4 className="text-balance font-display text-xl font-bold leading-snug text-[var(--color-rose-ink)]">
               {item.title}
             </h4>
-            <p className="mt-2 max-w-[68ch] text-[17px] leading-relaxed text-[var(--color-muted)]">{item.body}</p>
+            <p className="mt-2 max-w-[68ch] text-[17px] leading-relaxed text-[var(--color-muted)]">
+              <Rich text={item.body} />
+            </p>
           </li>
         ))}
       </ul>
@@ -237,7 +259,9 @@ function LearnedRow({ item }: { item: RecruiterPage["learned"][number] }) {
               className="overflow-hidden"
             >
               <div className="pb-7">
-                <p className="text-lg leading-relaxed">{item.body}</p>
+                <p className="text-[18px] leading-relaxed">
+                  <Rich text={item.body} />
+                </p>
                 {item.notes && <HandwrittenNotes notes={item.notes} />}
               </div>
             </motion.div>
@@ -278,7 +302,7 @@ function HandwrittenNotes({ notes }: { notes: HandwrittenNotesData }) {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <p className="pt-6 text-lg font-bold leading-relaxed">{notes.title}</p>
+              <p className="pt-6 text-[18px] font-bold leading-relaxed">{notes.title}</p>
               {count > 1 && (
                 <div className="mt-4 flex items-center justify-center gap-5 py-1">
                   <button type="button" aria-label="Previous page" onClick={() => flip(-1)} className={arrow}>
